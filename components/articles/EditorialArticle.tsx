@@ -60,9 +60,8 @@ export default async function EditorialArticle({ article, siteUrl }: { article: 
     <AdSlot slotKey="article_top" />
     <article className="editorial-article">
       <header className="editorial-article-head">
-        <span className="ls-kicker"><FileText size={15} aria-hidden="true" /> Article</span>
         <h1>{heading}</h1>
-        <LastUpdatedByline updatedAt={article.publicationUpdatedAt || article.updatedAt || article.publishedAt} authorName={article.authorName} />
+        <LastUpdatedByline updatedAt={article.publicationUpdatedAt || article.updatedAt || article.publishedAt} authorName={article.authorName} className="editorial-byline" />
         {article.excerpt ? <p className="ls-hero-lead">{article.excerpt}</p> : null}
         {linked.length ? <p className="editorial-article-links"><strong>Related to:</strong> {linked.map((link, index) => <Fragment key={`${link.entityType}-${link.slug}`}>
           {index ? ', ' : ''}<Link prefetch={false} href={link.href as string}>{link.name}</Link> <span className="muted">({LINK_LABEL[link.entityType]})</span>
