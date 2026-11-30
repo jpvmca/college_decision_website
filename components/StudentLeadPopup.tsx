@@ -136,10 +136,16 @@ export default function StudentLeadPopup() {
     if (stateId) setCities(await loadCities(Number(stateId)));
   }, []);
 
+  // Stamp open time only when the dialog opens (not on every ctx/apply refresh while it stays open).
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (open && !wasOpen.current) openedAt.current = Date.now();
+    wasOpen.current = open;
+  }, [open]);
+
   // On open: load cached options, then prefill course + location (page first, then saved/IP location).
   useEffect(() => {
     if (!open) return;
-    openedAt.current = Date.now();
     window.setTimeout(() => nameRef.current?.focus({ preventScroll: true }), 50);
     let cancelled = false;
     (async () => {
