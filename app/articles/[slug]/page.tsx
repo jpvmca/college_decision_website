@@ -18,6 +18,8 @@ import ArticleGuide from '../../../components/ArticleGuide';
 import { getArticleContent } from '../../../lib/article-content';
 import { articleHeadings, articleTokens, defaultArticleIntro, defaultListLead, fillTokens, type ArticleGuideSummary, type ArticleSeoInput } from '../../../lib/article-seo';
 import { shortSeoTitle } from '../../../lib/seo-title';
+import EditorialArticle from '../../../components/articles/EditorialArticle';
+import { editorialMetadata, isEditorialArticle } from '../../../lib/editorial-article';
 
 export const revalidate = 900;
 
@@ -239,6 +241,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const article = await getArticle(slug, 1);
   if (!article) return { title: 'Article not found', robots: { index: false, follow: false } };
+  if (isEditorialArticle(article)) return editorialMetadata(article, getSiteUrl());
   const seo = getSeoContext(article);
   const content = await getArticleContent(article.slug);
   const pageTitle = (content?.metaTitle || article.metaTitle || article.title).replace(/\s*\|\s*College Decision\s*$/i, '').trim();
@@ -273,6 +276,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
   for (const pending of [linkableEntitiesPromise, publishedSlugsPromise, articleAdFeedPromise, articleContentPromise]) pending.catch(() => undefined);
   const article = await getArticle(slug, 1);
   if (!article) notFound();
+  if (isEditorialArticle(article)) return <EditorialArticle article={article} siteUrl={getSiteUrl()} />;
   if (article.type === 'college-comparison' && article.collegeA && article.collegeB) {
     if (article.slug !== slug) redirect(`/articles/${article.slug}`);
     const breadcrumbTitle = article.title.replace(/\s*\|\s*College Decision\s*$/, '');

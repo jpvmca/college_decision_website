@@ -20,6 +20,7 @@ export function articleTypeLabel(type?: string, fallback = 'Published guide') {
   if (type === 'gov-avg-package') return 'Gov · avg package';
   if (type === 'exam-admission') return 'MBA · entrance exam';
   if (type === 'college-comparison') return 'College comparison';
+  if (type === 'editorial') return 'Article';
   return fallback;
 }
 
@@ -29,6 +30,7 @@ export function articleFactLabel(type?: string) {
   if (type === 'admission') return 'Eligibility checked';
   if (type === 'fees') return 'Fee comparison';
   if (type === 'college-comparison') return 'Side-by-side comparison';
+  if (type === 'editorial') return 'Editorial guide';
   return 'Budget comparison';
 }
 
@@ -62,7 +64,7 @@ export default function GuideCard({ article, pill, index }: { article: GuideArti
       <p className="ls-course-lead">{article.content || 'Compare fees, eligibility, admission route and outcomes before making a college decision.'}</p>
       <div className="ls-guide-facts">
         <span><CheckCircle2 size={14} aria-hidden="true" /> {articleFactLabel(article.articleType)}</span>
-        <span><CheckCircle2 size={14} aria-hidden="true" /> {article.articleType === 'gov-avg-package' ? 'Government colleges' : article.articleType === 'college-comparison' ? 'Fees & placements' : 'Admission context'}</span>
+        {article.articleType === 'editorial' ? null : <span><CheckCircle2 size={14} aria-hidden="true" /> {article.articleType === 'gov-avg-package' ? 'Government colleges' : article.articleType === 'college-comparison' ? 'Fees & placements' : 'Admission context'}</span>}
         {article.placementCount ? <span><CheckCircle2 size={14} aria-hidden="true" /> {article.placementCount} placement-linked</span> : null}
         {article.examCount ? <span><CheckCircle2 size={14} aria-hidden="true" /> {article.examCount} entrance routes</span> : null}
       </div>

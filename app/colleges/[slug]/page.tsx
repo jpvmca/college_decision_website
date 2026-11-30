@@ -8,6 +8,8 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeftRight, ArrowUpRight, BadgeCheck, BookOpen, BriefcaseBusiness, Building2, CalendarDays, ChevronDown, ClipboardCheck, Clock, Globe2, GraduationCap, HelpCircle, Images, IndianRupee, Landmark, Lightbulb, MapPin, ShieldCheck, Star, Target, TrendingUp, Trophy, Users, type LucideIcon } from 'lucide-react';
 import ProfileSectionNav from '../../../components/ProfileSectionNav';
+import RelatedArticles from '../../../components/RelatedArticles';
+import { getLinkedArticles } from '../../../lib/linked-articles';
 import { api, imageUrl, instituteLogoUrl, isNotFoundError, PROFILE_REVALIDATE_SECONDS } from '../../../lib/api';
 import { OFFICIAL_WEBSITE_REL, toAbsoluteExternalUrl } from '../../../lib/external-url';
 import { getLinkableEntities, findPublishedHref, findPublishedHrefByName } from '../../../lib/linkable-entities';
@@ -582,7 +584,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function CollegeProfilePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [profile, cutoffs] = await Promise.all([getCollege(slug), getCollegeCutoffs(slug)]);
+  const [profile, cutoffs, linkedArticles] = await Promise.all([getCollege(slug), getCollegeCutoffs(slug), getLinkedArticles('institute', slug)]);
   const verification: CollegeVerification = profile ? await getCollegeVerification(slug, profile as unknown as Parameters<typeof getCollegeVerification>[1]) : { verified: false };
   if (!profile) notFound();
 
@@ -648,6 +650,7 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
     { id: 'reviews', label: 'Reviews', show: profile.reviewSummary.count > 0 },
     { id: 'faculty', label: 'Faculty', show: profile.faculty.length > 0 },
     { id: 'rankings', label: 'Rankings', show: rankings.rows.length > 0 },
+    { id: 'articles', label: 'Articles', show: linkedArticles.length > 0 },
     { id: 'compare', label: 'Compare', show: profile.comparisonGuides.length > 0 },
     { id: 'faq', label: 'FAQs', show: faqs.length > 0 }
   ].filter((item) => item.show);
@@ -997,6 +1000,9 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
         <div><strong>{row.course || 'Overall'}</strong><span>{group.label}{row.year ? ` ${row.year}` : ''}{row.outOf ? ` · out of ${row.outOf}` : ''}</span></div>
       </div>)}</div></div>)}
     </section>}
+
+    {/* Admin-linked articles (article_links); the section and its nav link exist only when at least one is published. */}
+    <RelatedArticles id="articles" title={`Articles about ${name}`} subtitle="Guides and updates linked to this college" articles={linkedArticles} />
 
     {profile.comparisonGuides.length > 0 && <section id="compare" className="cp-card">
       <SectionHeading icon={ArrowLeftRight} subtitle="Side-by-side guides on fees, branches and placements">Compare {name}</SectionHeading>

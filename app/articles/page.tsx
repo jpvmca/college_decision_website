@@ -51,7 +51,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 
   let result: ArticleList = { data: [], pagination: { page, perPage: 20, total: 0, totalPages: 0 }, budgetLakh: budget };
   try {
-    result = await api<ArticleList>(`/articles?page=${page}&perPage=20&budget=${budget}&type=${type}`);
+    result = await api<ArticleList>(`/articles?page=${page}&perPage=20&budget=${budget}&type=${type}`, { next: { revalidate: 900, tags: ['public', 'articles'] } });
   } catch {
     /* keep metadata renderable */
   }
@@ -112,7 +112,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
   const type = resolveType(undefined, visibleTypes);
   let result: ArticleList = { data: [], pagination: { page, perPage: 20, total: 0, totalPages: 0 }, budgetLakh: budget };
   try {
-    result = await api<ArticleList>(`/articles?page=${page}&perPage=20&budget=${budget}&type=${type}`);
+    result = await api<ArticleList>(`/articles?page=${page}&perPage=20&budget=${budget}&type=${type}`, { next: { revalidate: 900, tags: ['public', 'articles'] } });
   } catch {
     // The empty state keeps the website renderable while the backend is unavailable.
   }

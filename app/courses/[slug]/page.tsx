@@ -1,3 +1,5 @@
+import RelatedArticles from '../../../components/RelatedArticles';
+import { getLinkedArticles } from '../../../lib/linked-articles';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -200,7 +202,10 @@ export default async function CourseProfilePage({ params }: { params: Promise<{ 
   const pageUrl = `${siteUrl}/courses/${slug}`;
   const imageUrl = absoluteUrl(profile.course.image ? mediaUrl(profile.course.image) || '/courses-hero.webp' : '/courses-hero.webp', siteUrl);
   const seo = courseSeo(profile);
-  const [linkableEntities, facets] = await Promise.all([getLinkableEntities(), getCourseFacets()]);
+  const [linkableEntities, facets, linkedArticles] = await Promise.all([getLinkableEntities(), getCourseFacets(), getLinkedArticles('course', slug)]);
+  // Admin-linked articles are shown first; drop them from the auto-matched guide list so nothing repeats.
+  const linkedArticleSlugs = new Set(linkedArticles.map((article) => article.slug));
+  const autoGuides = profile.articles.filter((article) => !linkedArticleSlugs.has(article.slug));
   const listing = facets.data.find((facet) => facet.courseSlug === profile.course.slug);
   const listingHref = listing ? courseListingHref(listing.key) : null;
   const currentYear = new Date().getFullYear();
@@ -331,13 +336,14 @@ export default async function CourseProfilePage({ params }: { params: Promise<{ 
       {profile.exams.length > 0 ? <div><h2>Entrance exams for {seo.displayName}</h2><div className="profile-chips">{profile.exams.map((exam) => <Link prefetch={false} key={`link-${exam.id}`} href={`/exams/${exam.slug}`}>{exam.name} exam guide</Link>)}</div></div> : null}
     </section>}
 
-    {profile.articles.length > 0 && <section className="cp-card"><SectionHead icon={BookOpen} title={`${seo.displayName} guides`} />{(() => {
-      const feeArticles = profile.articles.filter((article) => {
+    <RelatedArticles id="articles" title={`${seo.displayName} articles`} subtitle={`Guides linked to ${seo.displayName}`} articles={linkedArticles} />
+    {autoGuides.length > 0 && <section className="cp-card"><SectionHead icon={BookOpen} title={`${seo.displayName} guides`} />{(() => {
+      const feeArticles = autoGuides.filter((article) => {
         const type = (article.articleType || '').toLowerCase();
         const articleSlug = article.slug || '';
         return type === 'budget' || type.includes('fee') || type.includes('package') || articleSlug.includes('fee') || articleSlug.includes('package') || articleSlug.includes('under-');
       });
-      const otherArticles = profile.articles.filter((article) => !feeArticles.includes(article));
+      const otherArticles = autoGuides.filter((article) => !feeArticles.includes(article));
       return <>
         {feeArticles.length > 0 && <div className="college-programme-grid" style={{ marginBottom: '1rem' }}>{feeArticles.map((article) => <Link prefetch={false} className="card" href={`/articles/${article.slug}`} key={article.slug}><h3>{text(article.title, article.slug)}</h3><p className="muted">Fee / package guide for {seo.displayName}</p></Link>)}</div>}
         {otherArticles.length > 0 && <div className="college-programme-grid">{otherArticles.map((article) => <Link prefetch={false} className="card" href={`/articles/${article.slug}`} key={article.slug}><h3>{text(article.title, article.slug)}</h3><p className="muted">Read the published {article.articleType ? article.articleType.replace(/-/g, ' ') : 'course'} guide</p></Link>)}</div>}

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getLinkedArticles } from '../../../lib/linked-articles';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { LucideIcon } from 'lucide-react';
@@ -194,7 +195,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ExamProfilePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [profile, examCutoffs] = await Promise.all([getExam(slug), getExamCutoffs(slug)]);
+  const [profile, examCutoffs, linkedArticles] = await Promise.all([getExam(slug), getExamCutoffs(slug), getLinkedArticles('exam', slug)]);
   if (!profile) notFound();
 
   const name = profile.exam.name;
@@ -371,9 +372,11 @@ export default async function ExamProfilePage({ params }: { params: Promise<{ sl
     {profile.exam.course?.publishedSlug && <p className="article-backlink"><Link prefetch={false} href={`/courses/${profile.exam.course.publishedSlug}`}>{seo.label} for {profile.exam.course.name}: course fees, exams & careers</Link></p>}
     {(() => {
       const ranked = rankExamArticles(profile.articles.map((a) => ({ ...a, articleType: a.articleType })), profile.exam.slug);
-      const list = ranked.length ? ranked : profile.articles;
-      if (!list.length) return null;
-      return <section className="cp-card"><SectionHead icon={BookOpen} title={`${seo.label} accepting-colleges & related guides`} /><div className="college-programme-grid">{list.map((article) => <Link prefetch={false} className="card" href={`/articles/${article.slug}`} key={article.slug}><h3>{articleAnchorTitle(article, seo.label)}</h3><p className="muted">{(article.articleType || 'exam').replace(/-/g, ' ')} guide for {seo.label}</p></Link>)}</div></section>;
+      // Admin-linked articles first (article_links order), then the existing auto-matched guides, de-duplicated.
+      const linkedSlugs = new Set(linkedArticles.map((article) => article.slug));
+      const list = (ranked.length ? ranked : profile.articles).filter((article) => !linkedSlugs.has(article.slug));
+      if (!list.length && !linkedArticles.length) return null;
+      return <section className="cp-card"><SectionHead icon={BookOpen} title={`${seo.label} accepting-colleges & related guides`} /><div className="college-programme-grid">{linkedArticles.map((article) => <Link prefetch={false} className="card" href={`/articles/${article.slug}`} key={`linked-${article.slug}`}><h3>{article.title}</h3><p className="muted">{article.excerpt ? (article.excerpt.length > 140 ? `${article.excerpt.slice(0, 137).trimEnd()}…` : article.excerpt) : `Related article for ${seo.label}`}</p></Link>)}{list.map((article) => <Link prefetch={false} className="card" href={`/articles/${article.slug}`} key={article.slug}><h3>{articleAnchorTitle(article, seo.label)}</h3><p className="muted">{(article.articleType || 'exam').replace(/-/g, ' ')} guide for {seo.label}</p></Link>)}</div></section>;
     })()}
     <AdSlot slotKey="exam_end" />
     {faqs.length > 0 && <section className="cp-card"><SectionHead icon={ClipboardList} title="Frequently asked questions" /><div className="cp-faq">{faqs.map((faq) => <details className="cp-faq-item" key={faq.question}><summary><h3>{faq.question}</h3><ChevronDown size={18} aria-hidden="true" /></summary><p>{faq.answer}</p></details>)}</div></section>}
