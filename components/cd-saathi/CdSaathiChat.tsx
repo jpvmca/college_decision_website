@@ -294,6 +294,11 @@ function saveHistory(chatSessionId: number | null, messages: ChatMessage[]) {
   }
 }
 
+/** No proactive nudge on article pages (/articles and /articles/*); the Saathi button itself stays. */
+function nudgeSuppressedOn(pathname: string) {
+  return /^\/articles(\/|$)/.test(pathname);
+}
+
 function nudgeDelayMs(pathname: string) {
   if (/\/colleges\/[^/]+/.test(pathname)) return 12000;
   if (/-colleges/.test(pathname)) return 10000;
@@ -363,6 +368,10 @@ export default function CdSaathiChat({
   // Proactive nudge — once per browser session
   useEffect(() => {
     if (open || minimized) return;
+    if (nudgeSuppressedOn(pathname)) {
+      setNudge(false);
+      return;
+    }
     try {
       if (sessionStorage.getItem(NUDGE_KEY) === '1') return;
     } catch {
@@ -744,7 +753,7 @@ export default function CdSaathiChat({
 
   return (
     <div className="cds-root">
-      {!open && nudge ? (
+      {!open && nudge && !nudgeSuppressedOn(pathname) ? (
         <div className="cds-nudge" role="status">
           <p>Need a quick college shortlist? {SAATHI_NAME} can help from what you’re browsing.</p>
           <div className="cds-nudge-actions">

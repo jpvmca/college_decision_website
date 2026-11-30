@@ -41,6 +41,11 @@ function nudgeDelayMs(pathname: string) {
   return 18000;
 }
 
+/** No proactive nudge on article pages (/articles and /articles/*); the Saathi button itself stays. */
+function nudgeSuppressedOn(pathname: string) {
+  return /^\/articles(\/|$)/.test(pathname);
+}
+
 function hiddenOn(pathname: string) {
   return (
     /^\/(college|privacy-policy|terms-and-conditions|disclaimer|saathi|college-decision-saathi)(\/|$)/.test(pathname) ||
@@ -71,7 +76,8 @@ export default function CdSaathiLazy() {
   const [Chat, setChat] = useState<ChatComponent | null>(null);
   const [failed, setFailed] = useState(false);
   const [minimized, setMinimized] = useState(false);
-  const [nudge, setNudge] = useState(false);
+  const [nudgeState, setNudge] = useState(false);
+  const nudge = nudgeState && !nudgeSuppressedOn(pathname);
 
   const open = useCallback(() => {
     setNudge(false);
@@ -105,6 +111,7 @@ export default function CdSaathiLazy() {
   // Proactive nudge, once per browser session. Purely local: no network.
   useEffect(() => {
     if (loaded || hidden || minimized) return;
+    if (nudgeSuppressedOn(pathname)) return;
     if (readSession(NUDGE_KEY) === '1') return;
     const show = () => {
       setNudge(true);
