@@ -593,3 +593,105 @@ a.cp-pill:hover { text-decoration: none; border-color: rgba(255, 255, 255, .45);
 .editorial-toc a { color: #1d4ed8; text-decoration: none; overflow-wrap: anywhere; }
 .editorial-toc a:hover { text-decoration: underline; }
 .editorial-article h2[id], .editorial-article h3[id], .editorial-college-list h2[id], .editorial-article-faq { scroll-margin-top: 80px; }
+
+
+/* Article body tables: visible cell borders (1 Dec 2026).
+   Scoped to editorial HTML (.editorial-article-body), generated guide tables
+   (.article-guide), and live college lists inside editorial articles
+   (.editorial-college-list). Not applied to site-wide .detail-table elsewhere. */
+.editorial-article-body .table-wrap,
+.article-guide .detail-table-wrap,
+.editorial-college-list .detail-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 16px 0 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Undo .course-html-content table { display: block }, which hid cell borders
+   and broke table layout. Horizontal scroll stays on the wrap, not the table. */
+.course-html-content.editorial-article-body table,
+.editorial-article-body table,
+.article-guide .detail-table,
+.editorial-college-list .detail-table {
+  display: table;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  border-collapse: collapse;
+  border-spacing: 0;
+  overflow: visible;
+  border: 1px solid #d0d7de;
+  font-size: 14.5px;
+  line-height: 1.5;
+  background: #fff;
+}
+
+.editorial-article-body caption,
+.article-guide .detail-table caption,
+.editorial-college-list .detail-table caption {
+  caption-side: top;
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 13px;
+  border: 1px solid #d0d7de;
+  border-bottom: 0;
+  background: #f8fafc;
+}
+
+.editorial-article-body th,
+.editorial-article-body td,
+.article-guide .detail-table th,
+.article-guide .detail-table td,
+.editorial-college-list .detail-table th,
+.editorial-college-list .detail-table td {
+  border: 1px solid #d0d7de;
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.editorial-article-body thead th,
+.editorial-article-body thead td,
+.article-guide .detail-table thead th,
+.editorial-college-list .detail-table thead th {
+  background: #f4f6f8;
+  color: #172033;
+  font-weight: 700;
+}
+
+.article-guide .detail-table tbody th,
+.editorial-college-list .detail-table tbody th,
+.editorial-article-body tbody th {
+  font-weight: 700;
+  background: #f8fafc;
+}
+
+.editorial-article-body tbody tr:nth-child(even),
+.article-guide .detail-table tbody tr:nth-child(even),
+.editorial-college-list .detail-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.editorial-article-body thead th {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .editorial-article-body table,
+  .article-guide .detail-table,
+  .editorial-college-list .detail-table {
+    font-size: 13.5px;
+  }
+  .editorial-article-body th,
+  .editorial-article-body td,
+  .article-guide .detail-table th,
+  .article-guide .detail-table td,
+  .editorial-college-list .detail-table th,
+  .editorial-college-list .detail-table td {
+    padding: 9px 10px;
+  }
+}
