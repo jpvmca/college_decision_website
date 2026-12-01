@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const securityHeaders = [
@@ -12,6 +13,9 @@ const nextConfig: NextConfig = {
   // NEXT_DIST_DIR lets a production build run in a separate folder (e.g. `.next-build`) while the live
   // server keeps serving `.next`; swap the folders, then restart. Defaults to the usual `.next`.
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  // ISR/data cache = stock file-system cache + a size cap (oldest runtime entries pruned past
+  // CD_NEXT_CACHE_MAX_MB, default 1024). Without it crawlers filled the prod disk (1 Dec 2026).
+  cacheHandler: path.join(process.cwd(), 'cache-handler.cjs'),
   poweredByHeader: false,
   reactStrictMode: true,
   images: {
