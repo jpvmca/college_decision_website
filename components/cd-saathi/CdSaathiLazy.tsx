@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import { usePathname } from 'next/navigation';
 import { SAATHI_HREF, SAATHI_NAME } from '../../lib/site-nav';
 import CdSaathiFab from './CdSaathiFab';
+import { useSaathiNudgeBlocked } from './saathiNudge';
 
 /**
  * Floating CD Saathi launcher.
@@ -77,7 +78,8 @@ export default function CdSaathiLazy() {
   const [failed, setFailed] = useState(false);
   const [minimized, setMinimized] = useState(false);
   const [nudgeState, setNudge] = useState(false);
-  const nudge = nudgeState && !nudgeSuppressedOn(pathname);
+  const nudgeBlocked = useSaathiNudgeBlocked();
+  const nudge = nudgeState && !nudgeSuppressedOn(pathname) && !nudgeBlocked;
 
   const open = useCallback(() => {
     setNudge(false);
@@ -109,9 +111,13 @@ export default function CdSaathiLazy() {
   }, []);
 
   // Proactive nudge, once per browser session. Purely local: no network.
+  // Never scheduled or mounted on mobile / touch-first devices (matchMedia).
   useEffect(() => {
     if (loaded || hidden || minimized) return;
-    if (nudgeSuppressedOn(pathname)) return;
+    if (nudgeSuppressedOn(pathname) || nudgeBlocked) {
+      setNudge(false);
+      return;
+    }
     if (readSession(NUDGE_KEY) === '1') return;
     const show = () => {
       setNudge(true);
@@ -129,7 +135,7 @@ export default function CdSaathiLazy() {
       window.clearTimeout(timer);
       document.removeEventListener('mouseout', onExit);
     };
-  }, [pathname, loaded, hidden, minimized]);
+  }, [pathname, loaded, hidden, minimized, nudgeBlocked]);
 
   if (Chat) return <Chat variant="widget" autoOpen />;
   if (hidden) return null;

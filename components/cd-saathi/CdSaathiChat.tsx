@@ -8,6 +8,7 @@ import { openEnquiryPopup } from '../../lib/college-apply';
 import { getSessionId, getVisitorId, track } from '../../lib/journey/track';
 import { instituteLogoUrl } from '../../lib/api';
 import CollegeViewDetailsModal from '../CollegeViewDetailsModal';
+import { useSaathiNudgeBlocked } from './saathiNudge';
 import {
   markCardClick,
   sendChatFeedback,
@@ -323,6 +324,7 @@ export default function CdSaathiChat({
   const [minimized, setMinimized] = useState(false);
   const [unread, setUnread] = useState(0);
   const [nudge, setNudge] = useState(false);
+  const nudgeBlocked = useSaathiNudgeBlocked();
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState('');
   const [chatSessionId, setChatSessionId] = useState<number | null>(null);
@@ -365,10 +367,11 @@ export default function CdSaathiChat({
     listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [messages, chips, busy]);
 
-  // Proactive nudge — once per browser session
+  // Proactive nudge — once per browser session.
+  // Never scheduled or mounted on mobile / touch-first devices (matchMedia).
   useEffect(() => {
     if (open || minimized) return;
-    if (nudgeSuppressedOn(pathname)) {
+    if (nudgeSuppressedOn(pathname) || nudgeBlocked) {
       setNudge(false);
       return;
     }
@@ -405,7 +408,7 @@ export default function CdSaathiChat({
       window.clearTimeout(timer);
       document.removeEventListener('mouseout', onExit);
     };
-  }, [pathname, open, minimized]);
+  }, [pathname, open, minimized, nudgeBlocked]);
 
   const ensureSession = useCallback(async () => {
     if (chatSessionId) return chatSessionId;
@@ -753,7 +756,7 @@ export default function CdSaathiChat({
 
   return (
     <div className="cds-root">
-      {!open && nudge && !nudgeSuppressedOn(pathname) ? (
+      {!open && nudge && !nudgeBlocked && !nudgeSuppressedOn(pathname) ? (
         <div className="cds-nudge" role="status">
           <p>Need a quick college shortlist? {SAATHI_NAME} can help from what you’re browsing.</p>
           <div className="cds-nudge-actions">
