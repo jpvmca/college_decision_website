@@ -10,6 +10,7 @@ import { APPLY_OPEN_EVENT, fetchBrochure, markApplied, startDownload, type Apply
 import Recaptcha, { RECAPTCHA_ENABLED, type RecaptchaHandle } from './Recaptcha';
 import { suggestEmail, validateEmail, validateMobile, validateName } from '../lib/lead-validation';
 import { track } from '../lib/journey/track';
+import { reportLeadFailure } from '../lib/lead-report';
 
 // Delay (seconds) before the popup opens; set NEXT_PUBLIC_STUDENT_POPUP_DELAY_SECONDS in .env (default 5, 0 allowed).
 const SHOW_AFTER_MS = (() => {
@@ -256,9 +257,19 @@ export default function StudentLeadPopup() {
     setErrors(found);
     setTouched({ name: true, mobile: true, email: true, courseId: true, stateId: true, cityId: true });
     const first = FIELD_ORDER.find((f) => found[f]);
-    if (first) { focusField(first); return; }
+    const cta = brochure ? 'brochure' : apply ? 'apply_button' : openSource.current === 'manual' ? 'popup_manual' : 'popup_auto_5s';
+    const report = (outcome: Parameters<typeof reportLeadFailure>[0]['outcome'], extra: { status?: number; message?: string; field?: string } = {}) => reportLeadFailure({
+      endpoint: 'students/register', outcome, cta, pageType: ctx.pageType, collegeSlug: apply?.collegeSlug || ctx.collegeSlug || null,
+      courseId: Number(form.courseId) || null, email: form.email, mobile: form.mobile, durationMs: openedAt.current ? Date.now() - openedAt.current : null, ...extra
+    });
+    if (first) {
+      // Blocked before reaching the server: record which fields stopped the visitor (no values).
+      report('client_validation', { field: first, message: FIELD_ORDER.filter((f) => found[f]).join(',') });
+      focusField(first);
+      return;
+    }
     const recaptchaToken = brochure && hasCaptcha ? captcha.current?.getToken() || '' : undefined;
-    if (brochure && hasCaptcha && !recaptchaToken) { setErrors({ form: 'Please complete the "I\'m not a robot" check.' }); return; }
+    if (brochure && hasCaptcha && !recaptchaToken) { report('client_validation', { field: 'recaptcha', message: 'recaptcha not ticked' }); setErrors({ form: 'Please complete the "I\'m not a robot" check.' }); return; }
     submittingRef.current = true;
     setSubmitting(true);
     let utm: Record<string, string | null> = {};
@@ -274,12 +285,13 @@ export default function StudentLeadPopup() {
           stateId: isIndia ? Number(form.stateId) || null : null, cityId: isIndia ? Number(form.cityId) || null : null,
           collegeSlug: apply ? apply.collegeSlug : ctx.pageType === 'college_profile' || ctx.pageType === 'college_cutoff' ? ctx.collegeSlug : null,
           apply: Boolean(apply) && !brochure, brochure, recaptchaToken,
-          pageUrl: `${window.location.pathname}${window.location.search}`.slice(0, 255), pageType: ctx.pageType, cta: brochure ? 'brochure' : apply ? 'apply_button' : openSource.current === 'manual' ? 'popup_manual' : 'popup_auto_5s',
+          pageUrl: `${window.location.pathname}${window.location.search}`.slice(0, 255), pageType: ctx.pageType, cta,
           ...utm, hp_leave_blank: form.hp_leave_blank, elapsedMs: Date.now() - openedAt.current
         })
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
+        report('client_http_error', { status: res.status, message: typeof json.error === 'string' ? json.error : `HTTP ${res.status}`, field: typeof json.field === 'string' ? json.field : undefined });
         // Map server field errors onto the fields; anything else shows above the button.
         const serverErrors: Errors = {};
         if (json.errors && typeof json.errors === 'object') {
@@ -295,6 +307,7 @@ export default function StudentLeadPopup() {
       // Honeypot and near-instant posts return 201 with { received: true } and no token.
       // Do not mark the student as registered or show success, or they cannot retry.
       if (!d.token) {
+        report('client_no_token', { status: res.status, message: 'register returned 2xx without a token' });
         setErrors({ form: 'Something went wrong. Please try again.' });
         return;
       }
@@ -317,7 +330,8 @@ export default function StudentLeadPopup() {
         cta: brochure ? 'brochure' : apply ? 'apply_button' : 'popup'
       });
       setDone(true);
-    } catch {
+    } catch (err) {
+      report('client_network_error', { message: err instanceof Error ? `${err.name}: ${err.message}` : 'fetch failed' });
       setErrors({ form: 'We couldn’t reach the server. Please check your connection and try again.' });
     } finally {
       if (brochure) captcha.current?.reset();

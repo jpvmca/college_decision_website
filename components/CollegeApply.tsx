@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { readPrefs, writePrefs } from '../lib/student-lead';
 import { APPLIED_EVENT, appliedFor, markApplied, openApplyPopup, type ApplyCourse } from '../lib/college-apply';
 import { track } from '../lib/journey/track';
+import { reportLeadFailure } from '../lib/lead-report';
 
 type Props = { collegeSlug: string; collegeName: string; courses: ApplyCourse[]; courseIds?: number[]; label?: string; compact?: boolean };
 
@@ -89,10 +90,15 @@ export default function CollegeApply({ collegeSlug, collegeName, courses, course
         openApplyPopup({ collegeSlug, collegeName, courses: scoped, courseId: Number(courseId) });
         return;
       }
-      if (!r.ok) { setError(j.error || 'Could not submit. Please try again.'); return; }
+      if (!r.ok) {
+        reportLeadFailure({ endpoint: 'students/apply', outcome: 'client_http_error', status: r.status, message: j.error || `HTTP ${r.status}`, cta: 'apply_confirm', pageType: 'college_profile', collegeSlug, courseId: Number(courseId) || null });
+        setError(j.error || 'Could not submit. Please try again.');
+        return;
+      }
       markApplied(collegeSlug, j.data?.courseIds || [Number(courseId)]);
       setConfirming(false);
-    } catch {
+    } catch (err) {
+      reportLeadFailure({ endpoint: 'students/apply', outcome: 'client_network_error', message: err instanceof Error ? `${err.name}: ${err.message}` : 'fetch failed', cta: 'apply_confirm', pageType: 'college_profile', collegeSlug, courseId: Number(courseId) || null });
       setError('We couldn’t reach the server. Please try again.');
     } finally {
       setBusy(false);

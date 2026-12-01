@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Building2, Mail, MapPin, Phone } from 'lucide-react';
 import { COMPANY_INFO } from '../../lib/site-nav';
 import Recaptcha, { RECAPTCHA_ENABLED, type RecaptchaHandle } from '../../components/Recaptcha';
+import { reportLeadFailure } from '../../lib/lead-report';
 
 export default function ContactPage() {
   const captcha = useRef<RecaptchaHandle>(null);
@@ -19,7 +20,10 @@ export default function ContactPage() {
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const recaptchaToken = captcha.current?.getToken() || undefined;
+    const email = String(form.get('email') || '');
+    const phone = String(form.get('phone') || '');
     if (hasCaptcha && !recaptchaToken) {
+      reportLeadFailure({ endpoint: 'enquiries', outcome: 'client_validation', field: 'recaptcha', message: 'recaptcha not ticked', cta: 'contact_form', pageType: 'contact', email, mobile: phone });
       setError('Please complete the "I\'m not a robot" check.');
       return;
     }
@@ -30,11 +34,15 @@ export default function ContactPage() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ ...Object.fromEntries(form.entries()), recaptchaToken })
       });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error || 'Could not send your enquiry');
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        reportLeadFailure({ endpoint: 'enquiries', outcome: 'client_http_error', status: response.status, message: body.error || `HTTP ${response.status}`, cta: 'contact_form', pageType: 'contact', email, mobile: phone });
+        throw new Error(body.error || 'Could not send your enquiry');
+      }
       setSubmitted(true);
       formElement.reset();
     } catch (submitError) {
+      if (submitError instanceof TypeError) reportLeadFailure({ endpoint: 'enquiries', outcome: 'client_network_error', message: `${submitError.name}: ${submitError.message}`, cta: 'contact_form', pageType: 'contact', email, mobile: phone });
       setError(submitError instanceof Error ? submitError.message : 'Could not send your enquiry');
     } finally {
       captcha.current?.reset();
