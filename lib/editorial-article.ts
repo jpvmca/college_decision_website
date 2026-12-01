@@ -24,7 +24,24 @@ export type EditorialArticleData = {
   publicationUpdatedAt: string | null;
   updatedAt: string | null;
   links: Array<{ entityType: 'institute' | 'exam' | 'course'; name: string; slug: string | null; href: string | null; isPrimary: boolean }>;
+  /** Live college lists, placed in bodyHtml with <p>[[college-list:{key}]]</p> (backend editorial-college-list.service.ts). */
+  collegeLists?: EditorialCollegeListData[];
 };
+
+export type EditorialCollegeListData = { key: string; heading: string; lead: string | null; total: number; colleges: Array<Record<string, unknown>> };
+
+/** Body HTML split at college-list markers: html chunks with the list key that follows each (null after the last). */
+export const COLLEGE_LIST_MARKER = /<p>\s*\[\[college-list:([a-z0-9-]+)\]\]\s*<\/p>/gi;
+export function splitEditorialBody(bodyHtml: string): Array<{ html: string; listKey: string | null }> {
+  const parts: Array<{ html: string; listKey: string | null }> = [];
+  let last = 0;
+  for (const match of bodyHtml.matchAll(COLLEGE_LIST_MARKER)) {
+    parts.push({ html: bodyHtml.slice(last, match.index), listKey: match[1].toLowerCase() });
+    last = (match.index || 0) + match[0].length;
+  }
+  parts.push({ html: bodyHtml.slice(last), listKey: null });
+  return parts;
+}
 
 export function isEditorialArticle(value: unknown): value is EditorialArticleData {
   return Boolean(value) && (value as { type?: unknown }).type === 'editorial';
@@ -75,4 +92,27 @@ export function editorialBreadcrumb(article: EditorialArticleData) {
   }
   trail.push({ name: article.h1 || article.title });
   return trail;
+}
+
+/** Editorial articles that show a table of contents (opt-in so other articles are unchanged). */
+export const EDITORIAL_TOC_SLUGS = new Set(['government-law-colleges-in-mumbai']);
+
+export type EditorialTocItem = { id: string; label: string; children: Array<{ id: string; label: string }> };
+
+const headingText = (inner: string) => inner.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+const slugId = (text: string) => text.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'section';
+
+/** Adds ids to bare <h2>/<h3> in sanitised HTML and collects them for the TOC (h3 nested under the previous h2). */
+export function addHeadingIds(html: string, toc: EditorialTocItem[], used: Set<string>) {
+  return html.replace(/<(h2|h3)>([\s\S]*?)<\/\1>/g, (whole, tag: string, inner: string) => {
+    const label = headingText(inner);
+    if (!label) return whole;
+    let id = slugId(label);
+    for (let n = 2; used.has(id); n++) id = `${slugId(label)}-${n}`;
+    used.add(id);
+    if (tag === 'h2') toc.push({ id, label, children: [] });
+    else if (toc.length) toc[toc.length - 1].children.push({ id, label });
+    else toc.push({ id, label, children: [] });
+    return `<${tag} id="${id}">${inner}</${tag}>`;
+  });
 }
