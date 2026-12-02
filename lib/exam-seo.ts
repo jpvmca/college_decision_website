@@ -469,12 +469,40 @@ function overrides(year: number, institutes: number, feeRange: string | null): R
       ]
     },
     cat: {
+      // CAT 2026 content, facts rechecked 2 Dec 2026 from iimcat.ac.in media releases and the Information Bulletin.
       intent: 'cutoff',
-      h1: `CAT ${year}: Eligibility, Cutoff, MBA Colleges & Fees`,
-      title: `CAT ${year}: Eligibility, Cutoff, MBA Colleges & Fees`,
-      description: `Planning CAT ${year} for MBA/PGDM? Compare eligibility, percentile/cutoff context, ${colleges}, and programme fees before applications open.${fees}`,
-      keywords: [`CAT ${year}`, 'CAT eligibility', 'CAT cutoff', 'MBA colleges accepting CAT', 'CAT admission'],
-      intro: `Use CAT ${year} eligibility, cutoff context, and ${colleges} to shortlist MBA/PGDM options, then confirm official IIM and institute notices.`
+      h1: 'CAT 2026: Exam Date, Result, Cutoff, Pattern & Eligibility',
+      title: 'CAT 2026: Result Date, Cutoff, Pattern & Eligibility',
+      description: 'CAT 2026 was held on 29 Nov in three sessions. Answer key not out as of 2 Dec; result likely first week of Jan 2027. See official pattern, eligibility and IIM minimum cutoffs.',
+      keywords: ['CAT 2026', 'CAT 2026 result', 'CAT 2026 cutoff', 'CAT exam date', 'CAT eligibility', 'CAT exam pattern', 'IIM admission'],
+      intro: 'CAT 2026 was held on 29 November 2026 in three sessions. As of 2 December 2026 the provisional answer key is not out, and the result is likely in the first week of January 2027. This guide uses official IIM notices for dates, pattern, eligibility and published minimum cutoffs.',
+      absoluteTitle: true,
+      faqs: [
+        {
+          question: 'When was CAT 2026 held?',
+          answer: 'CAT 2026 was held on Sunday, 29 November 2026, in three sessions. IIM Indore conducted it at 307 test centres across 170 cities. About 2.44 lakh of 2.84 lakh registered eligible candidates appeared.'
+        },
+        {
+          question: 'Has the CAT 2026 answer key been released?',
+          answer: 'No. As of 2 December 2026, IIM Indore has not published the provisional answer key, response sheets or an objection window on iimcat.ac.in.'
+        },
+        {
+          question: 'When will the CAT 2026 result be declared?',
+          answer: 'The Information Bulletin says results are likely to be declared by the first week of January 2027. No official exact date has been announced. Scorecards will be on iimcat.ac.in and are valid until 31 December 2027.'
+        },
+        {
+          question: 'What is the CAT 2026 exam pattern?',
+          answer: 'It was a 120-minute computer-based test with three sections and 40 minutes each: VARC 24 questions, DILR 22 and QA 22, for a total of 68 questions. You could not switch sections. These counts come from the official 30 November 2026 media release.'
+        },
+        {
+          question: 'Is there a single CAT 2026 cutoff?',
+          answer: 'No, and final or call cutoffs are not out because the result is not out. Some IIMs have published minimum CAT 2026 percentiles in their 2027-29 admission policies. Those are eligibility floors, not guaranteed interview calls.'
+        },
+        {
+          question: 'When could I download the CAT 2026 admit card?',
+          answer: 'The official media release dated 4 November 2026 said admit cards could be downloaded from 6 November to 29 November 2026 on iimcat.ac.in. That window has closed.'
+        }
+      ]
     },
     snap: {
       // SNAP 2026 content package (docs/exam-content/snap-2026.md in the backend repo).
@@ -532,13 +560,13 @@ function overrides(year: number, institutes: number, feeRange: string | null): R
     },
     clat: {
       // CLAT 2027 content package (docs/exam-content/clat-2027.md in the backend repo).
-      // Facts from consortiumofnlus.ac.in (CLAT 2027 UG/PG instructions, eligibility, question format, syllabus, 22 Jul 2026 press release), checked on 29 Oct 2026.
+      // Facts from consortiumofnlus.ac.in (CLAT 2027 UG/PG instructions, eligibility, question format, syllabus, official notifications including the 21 Nov 2026 admit card notice), checked on 2 Dec 2026.
       intent: 'general',
       h1: 'CLAT 2027: Full Form, Exam Date, Eligibility, Pattern & NLU Cutoffs',
       title: 'CLAT 2027: Full Form, Exam Date, Eligibility & Cutoff',
       description: 'Full form of CLAT: Common Law Admission Test. CLAT 2027 is on 6 December 2026; see eligibility, the 120-question pattern, syllabus, fee and NLU cutoffs.',
       keywords: ['CLAT 2027', 'full form of CLAT', 'what is full form of CLAT', 'CLAT full form', 'Common Law Admission Test', 'CLAT 2027 exam date', 'CLAT 2027 registration', 'CLAT eligibility', 'CLAT exam pattern', 'CLAT syllabus', 'CLAT cutoff', 'NLU cutoff', 'CLAT counselling', 'CLAT PG 2027'],
-      intro: 'The full form of CLAT is Common Law Admission Test, the national entrance exam for the 26 member National Law Universities. CLAT 2027 will be held on Sunday, 6 December 2026, from 2 PM to 4 PM in offline mode, and applications close on 31 October 2026. This guide covers eligibility, the exam pattern, syllabus, fees, counselling and NLU-wise closing ranks, using official Consortium of NLUs sources.',
+      intro: 'The full form of CLAT is Common Law Admission Test, the national entrance exam for the 26 member National Law Universities. CLAT 2027 will be held on Sunday, 6 December 2026, from 2 PM to 4 PM in offline mode. Applications closed on 7 November 2026 after an official extension from 31 October 2026. Admit cards have been available since 21 November 2026. This guide covers eligibility, the exam pattern, syllabus, fees, counselling and NLU-wise closing ranks, using official Consortium of NLUs sources.',
       ogImage: '/uploads/exams/clat/clat-2027-og.webp',
       absoluteTitle: true,
       collegesNote: {
@@ -557,7 +585,7 @@ function overrides(year: number, institutes: number, feeRange: string | null): R
         },
         {
           question: 'What is the last date to apply for CLAT 2027?',
-          answer: 'Applications opened on 3 August 2026 and close on 31 October 2026 at 11:59 PM. You apply only online at consortiumofnlus.ac.in.'
+          answer: 'Applications opened on 3 August 2026. The last date was extended from 31 October 2026 to 7 November 2026 at 11:59 PM, and is now closed. Candidates who had already started registration could complete payment until 10 November 2026. You applied only online at consortiumofnlus.ac.in.'
         },
         {
           question: 'What is the CLAT 2027 application fee?',
@@ -654,13 +682,13 @@ function overrides(year: number, institutes: number, feeRange: string | null): R
     },
     nmat: {
       // NMAT 2026 content package (docs/exam-content/nmat-2026.md in the backend repo).
-      // Facts checked on mba.com (GMAC) and the NMIMS Admission Handout, NMAT 2026, on 8 Oct 2026.
+      // Facts checked on mba.com (GMAC) and the NMIMS Admission Handout, NMAT 2026; dates rechecked 2 Dec 2026.
       intent: 'general',
       h1: 'NMAT 2026: Exam Dates, Registration, Pattern, Syllabus & Colleges',
       title: 'NMAT 2026: Exam Dates, Registration, Pattern & Syllabus',
-      description: 'NMAT 2026 by GMAC: register by 10 Oct, tests run 2 Nov–20 Dec. Check fees, pattern, syllabus, retake rules and colleges, then book your slot early.',
+      description: 'NMAT 2026 by GMAC: tests run 2 Nov–20 Dec. Registration and slot booking closed 31 Oct. Check fees, pattern, retakes, rolling scorecards and colleges.',
       keywords: ['NMAT 2026', 'NMAT 2026 exam date', 'NMAT registration 2026', 'NMAT by GMAC', 'NMAT exam pattern', 'NMAT syllabus', 'NMAT retake rules', 'colleges accepting NMAT'],
-      intro: 'NMAT 2026 by GMAC runs from 2 November to 20 December 2026, and registration closes on 10 October. This guide covers dates, fees, the exam pattern, retake rules and the colleges that accept NMAT, using official GMAC and NMIMS sources.',
+      intro: 'NMAT 2026 by GMAC runs from 2 November to 20 December 2026. Registration and slot booking closed on 31 October 2026. This guide covers dates, fees, the exam pattern, retake rules and the colleges that accept NMAT, using official GMAC and NMIMS sources.',
       ogImage: '/uploads/exams/nmat/nmat-2026-og.webp',
       absoluteTitle: true,
       faqs: [
@@ -670,7 +698,7 @@ function overrides(year: number, institutes: number, feeRange: string | null): R
         },
         {
           question: 'When is the NMAT 2026 exam?',
-          answer: 'NMAT 2026 tests run from 2 November to 20 December 2026, and you choose your own date and slot. Registration is open from 20 August to 10 October 2026, and slot booking closes on 22 October 2026.'
+          answer: 'NMAT 2026 tests run from 2 November to 20 December 2026, and you choose your own date and slot. Registration and slot booking ran from 20 August to 31 October 2026 and are now closed. Rescheduling and retakes remain available until 17 December 2026.'
         },
         {
           question: 'What is the NMAT 2026 registration fee?',
@@ -1246,7 +1274,7 @@ function overrides(year: number, institutes: number, feeRange: string | null): R
     },
     micat: {
       // MICAT 2027 content package (docs/exam-content/micat-2027.md in the backend repo).
-      // Facts from MICA only (mica.ac.in/admissions, PGDM-C/PGDM pages, MICAT Sample Questions 2027 PDF), checked on 9 Oct 2026.
+      // Facts from MICA only (mica.ac.in/admissions, PGDM-C/PGDM pages, MICAT Sample Questions 2027 PDF), checked on 2 Dec 2026.
       // Page switched to the 2027 cycle (micat removed from KEEP_2026): MICA calls this cycle "Admissions '27 / Batch 2027-2028".
       intent: 'general',
       h1: 'MICAT 2027: MICAT-I & II Dates, Fee, Pattern & Selection',
@@ -1268,7 +1296,7 @@ function overrides(year: number, institutes: number, feeRange: string | null): R
         },
         {
           question: 'What is the last date to register for MICAT?',
-          answer: 'MICAT-I registration closes on 21 November 2026 at 11:50 pm. MICAT-II registration runs from 25 November 2026 to 30 January 2027.'
+          answer: 'MICAT-I registration closes on 21 November 2026 at 11:50 pm. MICAT-II registration runs from 3 December 2026 to 30 January 2027.'
         },
         {
           question: 'Can I take both MICAT-I and MICAT-II?',
