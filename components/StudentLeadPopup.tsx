@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import {
-  LEAD_TRACKED_KEY, LEAD_UTM_KEY, courseFromContext, geoIsFresh, loadCities, loadFormOptions, locationFromSlug, pageContext, readPrefs, slugify, writePrefs,
+  LEAD_TRACKED_KEY, LEAD_UTM_KEY, courseFromContext, courseFromHint, geoIsFresh, loadCities, loadFormOptions, locationFromSlug, pageContext, readPrefs, slugify, writePrefs,
   type FormCity, type FormOptions, type GeoInfo
 } from '../lib/student-lead';
 import { APPLY_OPEN_EVENT, fetchBrochure, markApplied, startDownload, type ApplyRequest } from '../lib/college-apply';
@@ -168,7 +168,7 @@ export default function StudentLeadPopup() {
       const code = saved.countryCode || 'IN';
       setCountry({ id: saved.countryId || opts.indiaCountryId, code, name: code === 'IN' ? 'India' : geo?.countryName || code, phoneCode: saved.phoneCode || (code === 'IN' ? '+91' : null) });
 
-      const pageCourse = courseFromContext(ctx, opts.courses);
+      const pageCourse = courseFromContext(ctx, opts.courses) || courseFromHint(opts.courses);
       const known = (id: unknown) => opts.courses.some((c) => String(c.id) === String(id));
       const applyCourse = apply ? (apply.courseId || apply.courses[0]?.id || null) : null;
       const courseId = applyCourse || pageCourse?.id || (known(draft.courseId) ? draft.courseId : null) || (known(saved.courseId) ? saved.courseId : null);

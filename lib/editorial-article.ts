@@ -95,7 +95,7 @@ export function editorialBreadcrumb(article: EditorialArticleData) {
 }
 
 /** Editorial articles that show a table of contents (opt-in so other articles are unchanged). */
-export const EDITORIAL_TOC_SLUGS = new Set(['government-law-colleges-in-mumbai', 'full-form-of-llb-degree']);
+export const EDITORIAL_TOC_SLUGS = new Set(['government-law-colleges-in-mumbai', 'full-form-of-llb-degree', 'mba-full-form']);
 
 export type EditorialTocItem = { id: string; label: string; children: Array<{ id: string; label: string }> };
 

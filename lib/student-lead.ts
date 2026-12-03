@@ -95,6 +95,16 @@ export function courseFromContext(ctx: PageContext, courses: FormCourse[]) {
   return null;
 }
 
+/**
+ * Course slug an article page is about (set by components/articles/ArticleLeadCourse.tsx from the article's primary course
+ * link). The enquiry popup uses it to pre-select the course when the URL itself says nothing about one.
+ */
+let pageCourseHint: string | null = null;
+export function setPageCourseHint(slug: string | null) { pageCourseHint = slug || null; }
+export function courseFromHint(courses: FormCourse[]) {
+  return pageCourseHint ? courses.find((c) => c.slug === pageCourseHint) || null : null;
+}
+
 /** "maharashtra" -> state; "pune-maharashtra" -> state + city slug "pune". */
 export function locationFromSlug(slug: string, states: FormState[]) {
   const exact = states.find((s) => s.slug === slug);

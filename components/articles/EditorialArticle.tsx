@@ -11,6 +11,11 @@ import { jsonLdAuthor } from '../../lib/page-byline';
 import { EDITORIAL_TOC_SLUGS, addHeadingIds, editorialBreadcrumb, editorialDescription, splitEditorialBody, type EditorialArticleData, type EditorialTocItem } from '../../lib/editorial-article';
 import { getLinkableEntities } from '../../lib/linkable-entities';
 import EditorialCollegeList from './EditorialCollegeList';
+import ArticleLeadCourse from './ArticleLeadCourse';
+import ArticleLeadCta from './ArticleLeadCta';
+
+/** Course + state/city listing pages such as /mba-colleges-in-maharashtra (hand-written article links; the page itself 404s if it does not exist). */
+const COURSE_LOCATION_LISTING_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*-colleges-in-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const SCHEMA_TYPE = { institute: 'CollegeOrUniversity', exam: 'Thing', course: 'Course' } as const;
 const LINK_LABEL = { institute: 'College', exam: 'Exam', course: 'Course' } as const;
@@ -27,7 +32,7 @@ export default async function EditorialArticle({ article, siteUrl }: { article: 
     const resolved = baseResolveLink(href);
     if (resolved !== null) return resolved;
     const path = href.trim().replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
-    return path === '/compare-colleges-2026' || COURSE_LISTING_PATTERN.test(path.slice(1)) ? path : null;
+    return path === '/compare-colleges-2026' || COURSE_LISTING_PATTERN.test(path.slice(1)) || COURSE_LOCATION_LISTING_PATTERN.test(path.slice(1)) ? path : null;
   };
   // Live college lists sit where the body has <p>[[college-list:{key}]]</p>; each HTML chunk is sanitised on its own.
   const collegeLists = new Map((article.collegeLists || []).filter((list) => list.colleges?.length).map((list) => [list.key, list]));
@@ -53,6 +58,8 @@ export default async function EditorialArticle({ article, siteUrl }: { article: 
   const pageUrl = `${siteUrl}/articles/${article.slug}`;
   const linked = article.links.filter((link) => link.href);
   const absolute = (href: string) => `${siteUrl}${href}`;
+  // Course the article is attached to (primary course link): pre-selected in the enquiry popup and used for the CTA.
+  const leadCourse = linked.find((link) => link.entityType === 'course' && link.isPrimary) || linked.find((link) => link.entityType === 'course') || null;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -86,6 +93,7 @@ export default async function EditorialArticle({ article, siteUrl }: { article: 
       {index ? <span aria-hidden="true">›</span> : null}
       {item.href ? <Link prefetch={false} href={item.href}>{item.name}</Link> : <span aria-current="page">{item.name}</span>}
     </Fragment>)}</nav>
+    {leadCourse?.slug ? <ArticleLeadCourse courseSlug={leadCourse.slug} /> : null}
     <AdSlot slotKey="article_top" />
     <article className="editorial-article">
       <header className="editorial-article-head">
@@ -119,6 +127,7 @@ export default async function EditorialArticle({ article, siteUrl }: { article: 
           {part.list ? <EditorialCollegeList list={part.list} linkableEntities={linkableEntities} /> : null}
         </Fragment>)
         : bodyHtml ? <section className="course-html-content editorial-article-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} /> : null}
+      {leadCourse?.slug ? <ArticleLeadCta courseName={leadCourse.name} /> : null}
       {article.faqs.length ? <section id="faq" className="cp-card editorial-article-faq">
         <h2>Frequently asked questions</h2>
         {article.faqs.map((faq) => <details key={faq.question}><summary><h3>{faq.question}</h3></summary><p>{faq.answer}</p></details>)}

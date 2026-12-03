@@ -695,3 +695,10 @@ a.cp-pill:hover { text-decoration: none; border-color: rgba(255, 255, 255, .45);
     padding: 9px 10px;
   }
 }
+
+/* Enquiry call to action inside editorial articles (components/articles/ArticleLeadCta.tsx), 3 Dec 2026. */
+.editorial-lead-cta { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 24px 0; padding: 18px 20px; border: 1px solid #cfe0ff; border-radius: 14px; background: linear-gradient(135deg, #eef5ff, #fff); }
+.editorial-lead-cta strong { color: #0b2447; font-size: 1.05rem; }
+.editorial-lead-cta p { margin: 4px 0 0; color: #52617d; }
+.editorial-lead-cta .button { margin-top: 0; border: 0; cursor: pointer; white-space: nowrap; }
+@media (max-width: 640px) { .editorial-lead-cta { flex-direction: column; align-items: stretch; text-align: left; } .editorial-lead-cta .button { text-align: center; } }
