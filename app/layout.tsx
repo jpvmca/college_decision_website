@@ -10,6 +10,7 @@ import StudentLeadPopup from '../components/StudentLeadPopup';
 import JourneyTracker from '../components/tracking/JourneyTracker';
 import CdSaathiLazy from '../components/cd-saathi/CdSaathiLazy';
 import NavigationProgress from '../components/NavigationProgress';
+import BreadcrumbMobile from '../components/BreadcrumbMobile';
 import { Suspense } from 'react';
 import './cd-saathi.css';
 import AdsenseLoader from '../components/ads/AdsenseLoader';
@@ -79,6 +80,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <body className={process.env.NODE_ENV === "development" ? "debug-rails" : undefined}>
         <NavigationProgress />
+        <BreadcrumbMobile />
         <GoogleTagManager />
         <JsonLd data={websiteJsonLd} />
         <JsonLd data={organizationJsonLd(siteUrl)} />

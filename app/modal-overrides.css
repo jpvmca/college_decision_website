@@ -830,3 +830,73 @@
   .exam-upcoming-list { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 140px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
   .exam-upcoming-list li { scroll-snap-align: start; }
 }
+
+
+/* Mobile breadcrumbs: keep earlier crumbs readable, ellipsis the last item, no page scroll.
+   Full text stays in the DOM (and in data-crumb-full / title). Desktop layout is unchanged.
+   The reveal tooltip is a position:fixed element from BreadcrumbMobile, because overflow:hidden
+   on the last crumb (needed for ellipsis) would clip a CSS ::after bubble. */
+@media (max-width: 768px) {
+  nav.breadcrumb,
+  nav.breadcrumb.cp-breadcrumb,
+  nav.breadcrumb.ls-crumb {
+    flex-wrap: nowrap;
+    align-items: center;
+    max-width: 100%;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  nav.breadcrumb > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* Short earlier labels stay fully visible. Cap only unusually long middle names. */
+  nav.breadcrumb a {
+    flex: 0 0 auto;
+    max-width: 50%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  nav.breadcrumb [aria-current="page"],
+  nav.breadcrumb [aria-current] {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 25ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: default;
+  }
+
+  nav.breadcrumb [aria-current="page"]:focus,
+  nav.breadcrumb [aria-current="page"]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+.breadcrumb-full-tip {
+  position: fixed;
+  z-index: 80;
+  box-sizing: border-box;
+  max-width: min(80vw, 22rem);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #142033;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+  pointer-events: none;
+}
+
+@media (min-width: 769px) {
+  .breadcrumb-full-tip { display: none; }
+}
