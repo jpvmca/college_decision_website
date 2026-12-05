@@ -5,7 +5,7 @@ import { toolEngine } from '../../lib/tools/registry';
 import { toolJsonLd } from '../../lib/tools/seo';
 import type { ToolData } from '../../lib/tools/api';
 import { api } from '../../lib/api';
-import type { ToolsList } from '../../lib/tools/api';
+import { getTools } from '../../lib/tools/api';
 import { tocFromHeadings } from '../../lib/tools/toc';
 import ToolComingSoon from './ToolComingSoon';
 import ToolImage, { toolImageSources } from './ToolImage';
@@ -32,7 +32,7 @@ export default async function ToolPage({ tool, preview = false }: { tool: ToolDa
   const toc = tool.content.tocHtml?.trim() ? null : tocFromHeadings(tool.content.howItWorks, tool.content.bodyHtml);
   const hasToc = Boolean(tool.content.tocHtml?.trim()) || Boolean(toc?.length);
   const publishedExams = !preview && tool.engineKey === 'college_predictor' && !tool.exam
-    ? (await api<ToolsList>('/tools', { cache: 'no-store' })).data
+    ? (await getTools()).data
       .filter((item) => item.parentId === tool.id && item.fullPath.startsWith(`${tool.fullPath}/`))
       .map((item) => ({ id: item.id, title: item.title, shortDescription: item.shortDescription, fullPath: item.fullPath, image: item.featureImage ? toolImageSources(item.featureImage) : null }))
     : undefined;
@@ -106,11 +106,15 @@ export default async function ToolPage({ tool, preview = false }: { tool: ToolDa
   </div></main>;
 }
 
+// Tool pages are ISR (revalidate 900). A no-store fetch here turns the page dynamic at request time, which
+// Next rejects in production ("Page changed from static to dynamic at runtime") and the page returns 500.
+const PREDICTOR_COMBOS_INIT = { next: { revalidate: 900, tags: ['cutoffs', 'tools'] } };
+
 async function loadPredictorCombos(exam: string): Promise<Array<Record<string, unknown>>> {
   try {
     const [percentiles, closing] = await Promise.all([
-      api<{ data?: unknown[] }>('/cutoffs/percentile-combos', { cache: 'no-store' }),
-      api<{ data?: unknown[] }>('/cutoffs/closing-combos', { cache: 'no-store' })
+      api<{ data?: unknown[] }>('/cutoffs/percentile-combos', PREDICTOR_COMBOS_INIT),
+      api<{ data?: unknown[] }>('/cutoffs/closing-combos', PREDICTOR_COMBOS_INIT)
     ]);
     const matches = (value: unknown, kind: 'percentile' | 'rank') => Array.isArray(value)
       ? value.filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === 'object' && (row as { exam_slug?: unknown }).exam_slug === exam)
