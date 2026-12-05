@@ -719,7 +719,7 @@ a.cp-pill:hover { text-decoration: none; border-color: rgba(255, 255, 255, .45);
 .cp-hero--college h1 { margin-bottom: 12px; font-size: clamp(26px, 2.7vw, 36px); line-height: 1.16; letter-spacing: -.02em; text-wrap: balance; }
 .cp-hero--college .cp-hero-meta { gap: 8px; }
 .cp-hero--college .cp-hero-meta > span { padding: 5px 11px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; background: rgba(255, 255, 255, .08); color: #e6eefa; font-size: 13px; font-weight: 600; }
-.cp-hero--college .cp-hero-lead { max-width: 780px; margin-top: 20px; font-size: 15.5px; line-height: 1.65; }
+.cp-hero--college .cp-hero-lead { max-width: none; margin-top: 20px; font-size: 15.5px; line-height: 1.65; }
 .cp-hero--college .cp-hero-lead strong { color: #fff; font-weight: 700; }
 .cp-hero--college .cp-hero-badges { margin-top: 14px; }
 .cp-hero--college .cp-hero-actions { margin-top: 20px; }
