@@ -803,7 +803,7 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
 
   // Thin profile (no About and no programmes): never show ads.
   const adThin = !String(profile.about || '').trim() && profile.programmes.length === 0;
-  return <main className="section college-profile-page cp-page"><div className="wrap">
+  return <main className="section college-profile-page cp-page cp-college"><div className="wrap">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     <nav className="breadcrumb cp-breadcrumb" aria-label="Breadcrumb"><Link prefetch={false} href="/">Home</Link><span aria-hidden="true">›</span><Link prefetch={false} href="/colleges">Colleges</Link><span aria-hidden="true">›</span><span aria-current="page">{name}</span></nav>
     <AdSlot slotKey="college_top" thin={adThin} />

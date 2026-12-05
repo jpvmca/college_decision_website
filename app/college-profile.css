@@ -776,3 +776,6 @@ a.cp-pill:hover { text-decoration: none; border-color: rgba(255, 255, 255, .45);
   .cp-glance-grid[data-count="1"] .cp-glance-item > span:not(.cp-glance-icon),
   .cp-glance-grid[data-count="1"] .cp-glance-item small { grid-column: 2; }
 }
+
+/* College profile: section text (About, Admission ...) fills the card instead of stopping at the 75ch reading width. */
+.cp-college .cp-card .readable > * { max-width: none; }
