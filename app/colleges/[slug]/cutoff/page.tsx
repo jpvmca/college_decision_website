@@ -18,6 +18,7 @@ import {
   extraFaqs, hasRealMetric, locationOf, trendTable, uniqueSources, type LoadedSection
 } from '../../../../lib/college-cutoff-copy';
 import LastUpdatedByline from '../../../../components/LastUpdatedByline';
+import MobileClamp from '../../../../components/MobileClamp';
 import { jsonLdAuthor } from '../../../../lib/page-byline';
 
 export const revalidate = 900;
@@ -163,8 +164,10 @@ export default async function CollegeCutoffPage({ params }: { params: Promise<{ 
         </div>
       </div>
       {logo ? <div className="cp-hero-logo"><img src={logo} alt={`${name} college logo`} width="112" height="112" /></div> : null}
-      <p className="cp-hero-lead">{lead}</p>
-      {intros.map((p, i) => <p key={i} className="cp-hero-lead">{p}</p>)}
+      <MobileClamp lines={4}>
+        <p className="cp-hero-lead">{lead}</p>
+        {intros.map((p, i) => <p key={i} className="cp-hero-lead">{p}</p>)}
+      </MobileClamp>
       <div className="cp-hero-actions">
         <Link prefetch={false} className="button ls-btn-primary" href={`/colleges/${slug}`}><Building2 size={15} aria-hidden="true" /> View {name} overview</Link>
         {s.exams.filter((e) => e.published).map((e) => (

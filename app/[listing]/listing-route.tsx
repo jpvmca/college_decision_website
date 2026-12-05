@@ -30,6 +30,7 @@ import { staticImageUrl } from '../../lib/image';
 import { LISTING_SEO_YEAR, buildCourseListingSeo, listingSeoInputFromPage } from '../../lib/listing-seo';
 import LastUpdatedByline from '../../components/LastUpdatedByline';
 import { jsonLdAuthor } from '../../lib/page-byline';
+import MobileClamp from '../../components/MobileClamp';
 
 /**
  * Course listing pages: /{key}-colleges (e.g. /mba-colleges, /engineering-colleges).
@@ -326,7 +327,7 @@ export default async function CourseCollegesPage({ params, searchParams }: { par
           <span className="ls-kicker"><BadgeCheck size={15} aria-hidden="true" /> {kicker}</span>
           <h1>{heading}</h1>
           <LastUpdatedByline updatedAt={summary?.lastUpdated} />
-          {introParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          <MobileClamp lines={4}>{introParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</MobileClamp>
           <div className="ls-hero-actions">
             <Link prefetch={false} className="button ls-btn-primary" href="/compare-colleges-2026">Compare colleges <ArrowRight size={16} aria-hidden="true" /></Link>
             {course.courseSlug ? <Link prefetch={false} className="button ls-btn-ghost" href={`/courses/${course.courseSlug}`}>{label} course guide</Link> : <Link prefetch={false} className="button ls-btn-ghost" href="/courses">Browse courses</Link>}

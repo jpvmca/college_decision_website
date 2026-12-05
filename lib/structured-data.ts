@@ -74,3 +74,61 @@ export function breadcrumbJsonLd(items: BreadcrumbItem[], id?: string) {
 export function serializeJsonLd(data: unknown) {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
+
+/** FAQPage from question/answer pairs (plain text answers). Returns null when there is nothing to mark up. */
+export function faqJsonLd(faqs: Array<{ question: string; answer: string }>, id?: string) {
+  const items = faqs.filter((faq) => faq.question?.trim() && faq.answer?.trim());
+  if (!items.length) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    ...(id ? { '@id': id } : {}),
+    mainEntity: items.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question.trim(),
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer.trim() }
+    }))
+  };
+}
+
+/** Free in-browser tool (calculator / predictor) as a schema.org WebApplication. */
+export function webApplicationJsonLd(input: { name: string; url: string; description?: string | null; id?: string; dateModified?: string | null }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    ...(input.id ? { '@id': input.id } : {}),
+    name: input.name,
+    url: input.url,
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Any',
+    ...(input.description ? { description: input.description } : {}),
+    ...(input.dateModified ? { dateModified: input.dateModified } : {}),
+    inLanguage: 'en-IN',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }
+  };
+}
+
+/** A hub / listing page: CollectionPage that points at its ItemList (by @id) when one is given. */
+export function collectionPageJsonLd(input: { name: string; url: string; description?: string | null; id?: string; itemListId?: string }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    ...(input.id ? { '@id': input.id } : {}),
+    name: input.name,
+    url: input.url,
+    ...(input.description ? { description: input.description } : {}),
+    ...(input.itemListId ? { mainEntity: { '@id': input.itemListId } } : {})
+  };
+}
+
+/** Ordered ItemList of links (positions start at 1). */
+export function itemListJsonLd(items: Array<{ name: string; url: string }>, id?: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    ...(id ? { '@id': id } : {}),
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, url: item.url }))
+  };
+}

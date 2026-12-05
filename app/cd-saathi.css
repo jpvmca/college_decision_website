@@ -426,6 +426,15 @@
   50% { opacity: .65; transform: scale(.92); }
 }
 
+/* Desktop / tablet: the launcher is a text pill with a green online dot - no "CD" avatar circle (phones keep the CD circle, label hidden). */
+@media (min-width: 641px) {
+  .cds-fab-avatar { display: contents; }
+  .cds-fab-face { display: none; }
+  /* Keep only the green "online" dot, shown in front of the label. */
+  .cds-fab-online { position: static; flex: none; width: 10px; height: 10px; border: 0; background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, .3), 0 0 8px 1px rgba(74, 222, 128, .8); }
+  .cds-fab { gap: 10px; padding: 6px 22px 6px 18px; }
+}
+
 @media (max-width: 640px) {
   .cds-overlay {
     align-items: stretch; justify-content: stretch;

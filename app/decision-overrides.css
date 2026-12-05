@@ -89,6 +89,12 @@
 .decision-results-list .decision-result h3{color:#172554;margin:0 0 3px}
 .decision-results-list .decision-result p{color:#344054;margin:8px 0 0}
 .decision-result-actions{display:flex;flex-wrap:wrap;gap:9px;border-top:1px solid #edf2f7;margin-top:14px;padding-top:12px}
+/* Apply (enquiry) is the primary action on a college card. */
+.decision-result-actions .college-apply{display:flex;align-items:stretch}
+.decision-result-actions .college-apply .button{margin-top:0}
+.decision-result-actions .college-apply>.apply-btn,.decision-result-actions .college-apply>.apply-done{min-height:40px;border-radius:10px;padding:9px 20px;font-weight:800;white-space:nowrap}
+.decision-result-actions .college-apply>.apply-btn{border:0;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;box-shadow:0 6px 14px rgba(234,88,12,.24)}
+.decision-result-actions .college-apply>.apply-btn:disabled{opacity:.75;cursor:progress}
 .decision-pagination{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:22px}
 .decision-pagination button{border:1px solid #b8c9e5;border-radius:8px;background:#fff;color:#24477e;cursor:pointer;font-weight:700;padding:9px 13px}
 .decision-pagination button:disabled{cursor:not-allowed;opacity:.5}
@@ -120,7 +126,7 @@
 .admission-modal h3{color:#172554;border-bottom:1px solid #dbe5f2;padding-bottom:6px;margin-top:22px}
 .compare-remove{position:absolute;right:10px;top:10px;border:0;background:transparent;color:#b42318;cursor:pointer;font-size:12px}
 @media(max-width:760px){.card-action-buttons{justify-content:flex-start}.compare-grid{grid-template-columns:1fr}.ranking-overview{align-items:flex-start;flex-direction:column}.ranking-legend{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.decision-card-highlights{grid-template-columns:1fr}}
-@media(max-width:760px){.decision-form{grid-template-columns:1fr}.decision-form button{width:100%}.decision-modal{padding:24px 18px}.admission-summary{grid-template-columns:1fr}.decision-results-modal{padding:24px 16px}.decision-result-actions button{width:100%}}
+@media(max-width:760px){.decision-result-actions .college-apply{flex:1 1 100%}.decision-result-actions .apply-confirm{width:min(400px,calc(100vw - 56px))}.decision-result-actions .apply-confirm-actions button{width:auto;flex:1 1 0}.decision-form{grid-template-columns:1fr}.decision-form button{width:100%}.decision-modal{padding:24px 18px}.admission-summary{grid-template-columns:1fr}.decision-results-modal{padding:24px 16px}.decision-result-actions button{width:100%}}
 @media(max-width:900px){.inline-decision-form .decision-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.inline-decision-form .decision-form{grid-template-columns:1fr}}
 @media(max-width:760px){.inline-decision-form{padding:24px 18px}}

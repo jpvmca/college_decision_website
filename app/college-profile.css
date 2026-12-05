@@ -118,6 +118,12 @@
 .cp-card h3 { margin: 26px 0 12px; color: var(--cp-ink); font-size: 16px; font-weight: 750; letter-spacing: -.005em; }
 .cp-card .cp-section-head + h3, .cp-card .cp-section-head + * > h3:first-child { margin-top: 0; }
 .cp-card p { line-height: 1.7; }
+.cp-related-tools { margin-top: 24px; }
+.cp-related-tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cp-related-tool { display: flex; flex-direction: column; gap: 5px; padding: 16px; border: 1px solid var(--cp-line); border-radius: 12px; color: var(--cp-ink); background: #fbfcfe; text-decoration: none; transition: border-color .15s ease, box-shadow .15s ease; }
+.cp-related-tool:hover { border-color: var(--cp-accent); box-shadow: 0 5px 16px rgba(15, 23, 42, .08); text-decoration: none; }
+.cp-related-tool strong { color: var(--cp-accent); font-size: 15px; }
+.cp-related-tool span { color: var(--cp-muted); font-size: 13px; line-height: 1.5; }
 .cp-footnote { margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--cp-soft); color: var(--cp-text); font-size: 13px; line-height: 1.6 !important; }
 .cp-footnote strong { color: var(--cp-ink); }
 
@@ -352,6 +358,7 @@
   .cp-nav-label { display: none; }
   .cp-card { padding: 18px 16px; border-radius: 16px; }
   .cp-section-head { gap: 12px; margin-bottom: 16px; padding-bottom: 14px; }
+  .cp-related-tools-grid { grid-template-columns: 1fr; }
   .cp-section-icon { flex-basis: 38px; width: 38px; height: 38px; border-radius: 11px; }
   .cp-programmes { padding: 2px 12px 10px; }
   .cp-course-group > h3 { padding: 12px; }

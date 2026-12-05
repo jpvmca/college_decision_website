@@ -20,6 +20,7 @@ import { articleHeadings, articleTokens, defaultArticleIntro, defaultListLead, f
 import { shortSeoTitle } from '../../../lib/seo-title';
 import EditorialArticle from '../../../components/articles/EditorialArticle';
 import { editorialMetadata, isEditorialArticle } from '../../../lib/editorial-article';
+import MobileClamp from '../../../components/MobileClamp';
 
 export const revalidate = 900;
 
@@ -306,13 +307,13 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
     return <main className="section ls-page"><div className="wrap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(comparisonJsonLd) }} />
       <nav className="breadcrumb ls-crumb" aria-label="Breadcrumb"><Link prefetch={false} href="/">Home</Link><span aria-hidden="true">›</span><Link prefetch={false} href="/articles">Articles</Link><span aria-hidden="true">›</span><span aria-current="page">{breadcrumbTitle}</span></nav>
-      <section className="ls-hero">
+      <section className="ls-hero is-article">
         <div className="ls-hero-inner">
           <div className="ls-hero-copy">
             <span className="ls-kicker"><BadgeCheck size={15} aria-hidden="true" /> College comparison</span>
             <h1>{article.h1 || article.title}</h1>
             <LastUpdatedByline updatedAt={article.publicationUpdatedAt || article.publishedAt} authorName={article.authorName} />
-            {introParagraphs.map((paragraph, index) => <p className={index === 0 ? 'ls-hero-lead' : 'ls-hero-lead ls-hero-lead-more'} key={paragraph}><AutoLinkedText text={paragraph} entities={linkableEntities} /></p>)}
+            <MobileClamp lines={4}>{introParagraphs.map((paragraph, index) => <p className={index === 0 ? 'ls-hero-lead' : 'ls-hero-lead ls-hero-lead-more'} key={paragraph}><AutoLinkedText text={paragraph} entities={linkableEntities} /></p>)}</MobileClamp>
             <div className="ls-hero-actions">
               <Link prefetch={false} className="button ls-btn-primary" href="/compare-colleges-2026">Compare colleges <ArrowRight size={16} aria-hidden="true" /></Link>
               <Link prefetch={false} className="button ls-btn-ghost" href="/articles">More guides</Link>
@@ -391,13 +392,13 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     <nav className="breadcrumb ls-crumb" aria-label="Breadcrumb"><Link prefetch={false} href="/">Home</Link><span aria-hidden="true">›</span><Link prefetch={false} href="/articles">Articles</Link><span aria-hidden="true">›</span><span aria-current="page">{article.title}</span></nav>
     <AdSlot slotKey="article_top" />
-    <section className="ls-hero">
+    <section className="ls-hero is-article">
       <div className="ls-hero-inner">
         <div className="ls-hero-copy">
           <span className="ls-kicker"><FileText size={15} aria-hidden="true" /> Student decision guide</span>
           <h1>{article.title}</h1>
           <LastUpdatedByline updatedAt={article.publicationUpdatedAt || article.publishedAt} authorName={article.authorName} />
-          {introParagraphs.map((paragraph, index) => <p className={index === 0 ? 'ls-hero-lead' : 'ls-hero-lead ls-hero-lead-more'} key={paragraph}><AutoLinkedText text={paragraph} entities={linkableEntities} /></p>)}
+          <MobileClamp lines={4}>{introParagraphs.map((paragraph, index) => <p className={index === 0 ? 'ls-hero-lead' : 'ls-hero-lead ls-hero-lead-more'} key={paragraph}><AutoLinkedText text={paragraph} entities={linkableEntities} /></p>)}</MobileClamp>
           <div className="ls-hero-actions">
             <Link prefetch={false} className="button ls-btn-primary" href="/compare-colleges-2026">Compare colleges <ArrowRight size={16} aria-hidden="true" /></Link>
             <Link prefetch={false} className="button ls-btn-ghost" href="/articles">All guides</Link>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import SearchBox from '../components/SearchBox';
+import EnquiryFab from '../components/EnquiryFab';
 import MobileNav from '../components/MobileNav';
 import SiteMenu from '../components/SiteMenu';
 import SiteFooter from '../components/SiteFooter';
@@ -31,6 +32,7 @@ import './exams.css';
 import './listings.css';
 import './header.css';
 import './overflow-guards.css';
+import './mobile.css';
 import { staticImageUrl } from '../lib/image';
 
 const defaultTitle = 'Compare College Fees, Courses & Exams in India';
@@ -103,6 +105,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <SiteFooter />
           </div>
         <StudentLeadPopup />
+        <EnquiryFab />
         <Suspense fallback={null}>
           <JourneyTracker />
         </Suspense>

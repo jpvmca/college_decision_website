@@ -2,6 +2,7 @@
 
 import { formatProgrammeDuration } from '../lib/duration';
 import ExpandableText from './ExpandableText';
+import CollegeApply from './CollegeApply';
 import CollegeViewDetailsModal from './CollegeViewDetailsModal';
 import DecisionActions from './DecisionActions';
 import InstituteLogo from './InstituteLogo';
@@ -22,6 +23,8 @@ export type CollegeDecisionResult = {
   city: string | null;
   state: string | null;
   programmeName: string;
+  /** Course name for the Apply (enquiry) form; falls back to the programme name. */
+  courseName?: string | null;
   logo?: string | null;
   duration: string | null;
   lowestFee: number | string | null;
@@ -44,6 +47,8 @@ type Props = {
   item: CollegeDecisionResult;
   showCompare?: boolean;
   showReviews?: boolean;
+  /** Apply (enquiry) button for published colleges. Off where the page renders its own Apply. */
+  showApply?: boolean;
   feeLabel?: string;
   linkableEntities?: LinkableEntity[];
 };
@@ -92,13 +97,14 @@ function CourseLabel({
   return <>{name}</>;
 }
 
-export default function CollegeDecisionCard({ item, showCompare = true, showReviews = true, feeLabel = 'Lowest fee', linkableEntities = [] }: Props) {
+export default function CollegeDecisionCard({ item, showCompare = true, showReviews = true, showApply = true, feeLabel = 'Lowest fee', linkableEntities = [] }: Props) {
   const nirfLabel = displayNirfLabel({ label: item.nirfLabel, year: item.nirfYear, category: item.nirfCategory, courseId: item.courseId, rank: item.nirfRank, outOf: item.nirfOutOf });
   const admissionParts = linkableEntities.length
     ? linkAdmissionRouteParts(item.admissionRoutes, linkableEntities)
     : null;
+  const canApply = showApply && Boolean(item.publishedSlug) && Number(item.courseId) > 0;
 
-  return <article className="decision-result college-decision-card">
+  return <article className={`decision-result college-decision-card${canApply ? ' has-apply' : ''}`}>
     <div className="college-card-heading">
       <div className="college-card-title-row">
         <InstituteLogo src={item.logo} alt={`${item.instituteName} college logo`} />
@@ -107,13 +113,13 @@ export default function CollegeDecisionCard({ item, showCompare = true, showRevi
           <strong><CourseLabel name={item.programmeName} entities={linkableEntities} /></strong>
         </div>
       </div>
-      <span className="college-type-pill">{item.instituteType === 'public' ? 'Public' : 'Private'}</span>
+      <span className="college-type-pill">{item.instituteType === 'public' ? 'Public' : item.instituteType === 'private' ? 'Private' : 'Type not listed'}</span>
     </div>
     <p className="college-location">{item.city || 'Location not listed'}, {item.state || 'India'}</p>
     {(hasAmount(item.lowestFee) || item.duration) && <div className="college-facts">{hasAmount(item.lowestFee) && <span>{feeLabel} <b>{money(item.lowestFee)}</b></span>}{item.duration && <span>Duration <b>{durationLabel(item.duration, item.programmeName)}</b></span>}</div>}
     {(item.averageYearFee || item.averagePackage || item.highestPackage || nirfLabel || (showReviews && item.reviewCount)) && <div className="decision-card-highlights">{showReviews && item.reviewCount && <span>Student reviews <b>{item.reviewCount}{item.averageRating ? ` · ${Number(item.averageRating).toFixed(1)}/5` : ''}</b></span>}{item.averageYearFee && <span>Average yearly fee <b>{money(item.averageYearFee)}</b></span>}{item.averagePackage && packageMoney(item.averagePackage) && <span>Average placement <b>{packageMoney(item.averagePackage)}</b></span>}{item.highestPackage && packageMoney(item.highestPackage) && <span>Highest placement <b>{packageMoney(item.highestPackage)}</b></span>}{nirfLabel && <span><b>{nirfLabel}</b></span>}</div>}
     <p><b>Eligibility:</b> <ExpandableText text={plainText(item.eligibility, 'Check the latest official notice.')} /></p>
     <p><b>Admission route:</b> {admissionParts?.length ? <LinkedTextParts parts={admissionParts} /> : (item.admissionRoutes || 'Not listed')}</p>
-    <div className="decision-result-actions">{!item.publishedSlug && <CollegeViewDetailsModal instituteId={item.instituteId} courseId={item.courseId} courseName={item.programmeName} />}<DecisionActions showCompare={showCompare} instituteId={item.instituteId} courseId={item.courseId} instituteName={item.instituteName} programmeName={item.programmeName} duration={item.duration} eligibility={item.eligibility} fee={money(item.lowestFee)} instituteType={item.instituteType} city={item.city} state={item.state} averagePackage={item.averagePackage} highestPackage={item.highestPackage} admissionRoutes={item.admissionRoutes} /></div>
+    <div className="decision-result-actions">{canApply && item.publishedSlug ? <CollegeApply deferLookup collegeSlug={item.publishedSlug} collegeName={item.instituteName} courses={[{ id: Number(item.courseId), name: item.courseName || item.programmeName }]} label="Apply now" source="college_card" /> : null}{!item.publishedSlug && <CollegeViewDetailsModal instituteId={item.instituteId} courseId={item.courseId} courseName={item.programmeName} />}<DecisionActions showCompare={showCompare} instituteId={item.instituteId} courseId={item.courseId} instituteName={item.instituteName} programmeName={item.programmeName} duration={item.duration} eligibility={item.eligibility} fee={money(item.lowestFee)} instituteType={item.instituteType} city={item.city} state={item.state} averagePackage={item.averagePackage} highestPackage={item.highestPackage} admissionRoutes={item.admissionRoutes} /></div>
   </article>;
 }

@@ -3,7 +3,8 @@
 import { FormEvent, useEffect, useState } from 'react';
 import ExpandableText from './ExpandableText';
 import CollegeDecisionCard, { CollegeDecisionResult } from './CollegeDecisionCard';
-import { decisionCities, decisionCourses, decisionStates } from '../lib/decision-static';
+import { decisionCities, decisionCourses as catalogueCourses, decisionStates } from '../lib/decision-static';
+import { sortDecisionCourses } from '../lib/decision-course-order';
 import { ArrowRight, BadgeCheck, Building2, GitBranch, MapPin, Search, WalletCards, X } from 'lucide-react';
 
 type Option = { name: string; slug: string };
@@ -28,6 +29,8 @@ function money(value: number | string | null) {
   const amount = Number(value);
   return Number.isFinite(amount) ? `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(amount)}` : 'Not listed';
 }
+
+const decisionCourses = sortDecisionCourses(catalogueCourses);
 
 export default function CollegeDecisionFilter({ initialFilters = {}, collapsible = false }: { initialFilters?: DecisionFilterValues; collapsible?: boolean }) {
   const inline = true;

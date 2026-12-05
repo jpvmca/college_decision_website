@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const ALLOWED = ['year', 'round', 'category', 'quota', 'gender', 'paper', 'page', 'perPage'];
+const ALLOWED = ['year', 'round', 'category', 'quota', 'gender', 'paper', 'page', 'perPage', 'value'];
 
 /** Proxy for client-side filters on exam cutoff pages: GET /api/exam-cutoffs?slug=<exam>&year=... */
 export async function GET(request: NextRequest) {

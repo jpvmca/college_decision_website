@@ -37,7 +37,7 @@ async function bumpBackendListings(request: NextRequest, token: string, tags: st
   }
 }
 
-const FULL_CLEAR_TAGS = ['public', 'listings', 'listings:facets', 'listings:locations', 'listings:sitemap', 'cutoffs', 'closing', 'percentile', 'colleges', 'profiles', 'exams', 'courses', 'articles', 'ads', 'seo:linkable-entities', 'seo:internal-link-index', 'student-form-options'];
+const FULL_CLEAR_TAGS = ['public', 'listings', 'listings:facets', 'listings:locations', 'listings:sitemap', 'cutoffs', 'closing', 'percentile', 'colleges', 'profiles', 'exams', 'courses', 'articles', 'ads', 'seo:linkable-entities', 'seo:internal-link-index', 'student-form-options', 'tools'];
 
 /** '/colleges/[slug]' (route pattern) => type 'page'; '/colleges/some-slug' (concrete URL) => no type. */
 function revalidateOnePath(value: string) {

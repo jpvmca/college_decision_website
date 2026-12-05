@@ -69,7 +69,7 @@ export default async function HomePage() {
   try {
     const [guidesResult, coursesResult, examsResult, collegesResult] = await Promise.all([
       api<ArticleList>('/articles?type=all&latest=true&perPage=4'),
-      api<{ data: CourseSummary[]; pagination?: { total: number } }>('/courses?page=1&perPage=6'),
+      api<{ data: CourseSummary[]; pagination?: { total: number } }>('/courses?page=1&perPage=6&sort=popular'),
       api<{ data: ExamSummary[]; pagination?: { total: number }; upcoming?: UpcomingExam[] }>('/exams?page=1&perPage=6'),
       api<{ data: CollegeSummary[]; pagination?: { total: number } }>('/colleges?page=1&perPage=6')
     ]);

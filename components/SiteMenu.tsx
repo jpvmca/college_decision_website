@@ -77,7 +77,7 @@ export default function SiteMenu() {
           <span className="menu-saathi-short">Saathi</span>
         </Link>
         <Link prefetch={false} className="menu-forcolleges" href={FOR_COLLEGES_NAV_HREF} aria-label="For colleges"><Building2 size={14} aria-hidden="true" /><span>For colleges</span></Link>
-        <Link prefetch={false} className="menu-bestfit" href={BEST_FIT_HREF}><Sparkles size={15} aria-hidden="true" /><span>Find your best-fit college</span></Link>
+        <Link prefetch={false} className="menu-bestfit" href={BEST_FIT_HREF} aria-label="Find your best-fit college"><Sparkles size={15} aria-hidden="true" /><span className="menu-bestfit-full">Find your best-fit college</span><span className="menu-bestfit-short">Best-fit college</span></Link>
         <Link prefetch={false} className="menu-talk menu-mobile-only" href={CONTACT_HREF}><MessageCircle size={15} aria-hidden="true" />Talk to us</Link>
         <Link prefetch={false} className="menu-college-login menu-mobile-only" href="/college/login"><LogIn size={15} aria-hidden="true" />College login</Link>
       </div>

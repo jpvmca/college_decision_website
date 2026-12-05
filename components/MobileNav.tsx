@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Building2, ClipboardCheck, FileText, GitCompareArrows, LayoutDashboard, LogIn, Menu, MessageCircle, X } from 'lucide-react';
+import { BookOpen, Building2, ClipboardCheck, FileText, GitCompareArrows, LayoutDashboard, LogIn, Menu, MessageCircle, Search, X } from 'lucide-react';
 import { COMPARE_HREF, CONTACT_HREF } from '../lib/site-nav';
 
 const links = [
@@ -29,6 +29,8 @@ function menuDetails(): HTMLDetailsElement[] {
 export default function MobileNav() {
   const pathname = usePathname() || '/';
   const [open, setOpen] = useState(false);
+  // Phones: the header search bar stays hidden until the search icon is tapped.
+  const [searchOpen, setSearchOpen] = useState(false);
   // "College panel" when a college session hint cookie exists (the session cookie itself is httpOnly).
   const [hasPanelHint, setHasPanelHint] = useState(false);
   useEffect(() => {
@@ -40,11 +42,28 @@ export default function MobileNav() {
   const panel = hasPanelHint && pathname !== '/college/login';
   const inPanel = pathname === '/college' || pathname.startsWith('/college/');
 
+  // The drawer's login link is server-rendered as "College login"; signed-in colleges get "College panel" instead.
+  useEffect(() => {
+    const link = document.querySelector<HTMLAnchorElement>('#site-navigation .menu-college-login');
+    if (!link) return;
+    link.setAttribute('href', panel ? '/college' : '/college/login');
+    const label = link.lastChild;
+    if (label && label.nodeType === Node.TEXT_NODE) label.textContent = panel ? 'College panel' : 'College login';
+  }, [panel]);
+
   // Close everything after navigation.
   useEffect(() => {
     setOpen(false);
+    setSearchOpen(false);
     menuDetails().forEach((item) => { item.open = false; });
   }, [pathname]);
+
+  // The search bar is rendered by the layout; show/hide it with a class on the shared header (phone CSS only).
+  useEffect(() => {
+    const nav = document.querySelector('header.nav');
+    nav?.classList.toggle('nav-search-open', searchOpen);
+    if (searchOpen) nav?.querySelector<HTMLInputElement>('.nav-search input[type="search"]')?.focus();
+  }, [searchOpen]);
 
   // Mobile drawer state lives on the shared #site-navigation element.
   useEffect(() => {
@@ -148,7 +167,10 @@ export default function MobileNav() {
     <Link prefetch={false} className="nav-login-compact" href={panel ? '/college' : '/college/login'} aria-current={inPanel ? 'page' : undefined} aria-label={panel ? 'College panel' : 'College login'}>
       {panel ? <LayoutDashboard size={15} aria-hidden="true" /> : <LogIn size={15} aria-hidden="true" />}<span>{panel ? 'Panel' : 'Login'}</span>
     </Link>
-    <button className="mobile-menu-toggle" type="button" aria-expanded={open} aria-controls="site-navigation" onClick={() => setOpen((value) => !value)}>
+    <button className="nav-search-toggle" type="button" aria-expanded={searchOpen} aria-label={searchOpen ? 'Close search' : 'Search colleges, exams and courses'} onClick={() => { setOpen(false); setSearchOpen((value) => !value); }}>
+      {searchOpen ? <X size={20} aria-hidden="true" /> : <Search size={20} aria-hidden="true" />}
+    </button>
+    <button className="mobile-menu-toggle" type="button" aria-expanded={open} aria-controls="site-navigation" onClick={() => { setSearchOpen(false); setOpen((value) => !value); }}>
       <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
       {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
     </button>

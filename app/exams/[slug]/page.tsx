@@ -20,6 +20,7 @@ import { findPublishedHref } from '../../../lib/linkable-entities';
 import { splitLongParagraphs } from '../../../lib/readable-html';
 import LastUpdatedByline from '../../../components/LastUpdatedByline';
 import { jsonLdAuthor } from '../../../lib/page-byline';
+import MobileClamp from '../../../components/MobileClamp';
 
 type ExamProfile = {
   exam: {
@@ -265,6 +266,7 @@ export default async function ExamProfilePage({ params }: { params: Promise<{ sl
   const metaBits = [profile.exam.course?.name, profile.exam.mode, levelLabel(profile.exam.level)].filter(Boolean);
   const courseHref = profile.exam.course?.publishedSlug ? `/courses/${profile.exam.course.publishedSlug}` : null;
   const safeCourseHref = courseHref && linkableEntities.some((entity) => entity.href === courseHref) ? courseHref : null;
+  const predictorHref = ({ cat: '/tools/college-predictor/cat', clat: '/tools/college-predictor/clat', 'jee-main': '/tools/college-predictor/jee-main', 'cuet-ug': '/tools/college-predictor/cuet', neet: '/tools/college-predictor/neet' } as Record<string, string>)[slug] || null;
   return <main className="section college-profile-page cp-page"><div className="wrap">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     <nav className="breadcrumb cp-breadcrumb" aria-label="Breadcrumb"><Link prefetch={false} href="/">Home</Link><span aria-hidden="true">›</span><Link prefetch={false} href="/exams">Exams</Link><span aria-hidden="true">›</span><span aria-current="page">{name}</span></nav>
@@ -279,11 +281,12 @@ export default async function ExamProfilePage({ params }: { params: Promise<{ sl
           <div className="cp-hero-meta"><span><ClipboardList size={15} aria-hidden="true" /> {metaBits.join(' · ') || 'Entrance exam'} · India</span></div>
         </div>
       </div>
-      <p className="cp-hero-lead"><AutoLinkedText text={seo.intro} entities={linkableEntities} options={{ excludeHrefs: autoLinkExclude }} /></p>
+      <MobileClamp lines={4}><p className="cp-hero-lead"><AutoLinkedText text={seo.intro} entities={linkableEntities} options={{ excludeHrefs: autoLinkExclude }} /></p></MobileClamp>
       <div className="cp-hero-badges"><span className="cp-pill is-verified"><BadgeCheck size={15} aria-hidden="true" /> Evidence-backed profile</span></div>
       <div className="cp-hero-actions">
         {examCutoffs?.data.length ? <Link prefetch={false} className="button ls-btn-primary" href={`/exams/${slug}/cutoff`}><Target size={15} aria-hidden="true" /> {name} Cutoff</Link> : <Link prefetch={false} className="button ls-btn-primary" href="/compare-colleges-2026">Compare colleges <ArrowRight size={16} aria-hidden="true" /></Link>}
         {profile.exam.applyUrl ? <a className="button cp-btn-ghost" href={profile.exam.applyUrl} target="_blank" rel="noopener noreferrer">Official {name} information</a> : null}
+        {predictorHref ? <Link prefetch={false} className="button cp-btn-ghost" href={predictorHref}>{name} College Predictor</Link> : null}
         {safeCourseHref && profile.exam.course?.name ? <Link prefetch={false} className="button cp-btn-ghost" href={safeCourseHref}>{profile.exam.course.name} course</Link> : null}
       </div>
     </header>

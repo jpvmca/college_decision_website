@@ -2,6 +2,7 @@ import CampusGallery from '../../../components/CampusGallery';
 import InterestCourseHighlight from '../../../components/InterestCourseHighlight';
 import CollegeApply from '../../../components/CollegeApply';
 import BrochureDownload from '../../../components/BrochureDownload';
+import StickyApplyBar from '../../../components/StickyApplyBar';
 import type { Metadata } from 'next';
 import { cache, type ReactNode } from 'react';
 import { notFound } from 'next/navigation';
@@ -27,6 +28,7 @@ import ClaimProfileButton from '../../../components/ClaimProfileButton';
 import LastUpdatedByline from '../../../components/LastUpdatedByline';
 import { jsonLdAuthor } from '../../../lib/page-byline';
 import { shortSeoTitle } from '../../../lib/seo-title';
+import { feeIncludesHostel } from '../../../lib/fee-includes-hostel';
 
 type CollegeProfile = {
   institute: {
@@ -431,7 +433,10 @@ function profileFaqs(profile: CollegeProfile, name: string, location: string) {
   const feeParts = feeSentences(profile);
   if (feeParts.length) {
     const answer = feeParts.join('; ');
-    faqs.push({ question: `What are the fees at ${name}?`, answer: `${answer.charAt(0).toUpperCase()}${answer.slice(1)}. Hostel, deposits and one-time charges are extra; confirm current category and additional charges with the institution.` });
+    const hostelNote = feeIncludesHostel(profile.institute.id)
+      ? 'The recorded programme fee includes hostel; mess, deposits and other charges may be extra'
+      : 'Hostel, deposits and one-time charges are extra';
+    faqs.push({ question: `What are the fees at ${name}?`, answer: `${answer.charAt(0).toUpperCase()}${answer.slice(1)}. ${hostelNote}; confirm current category and additional charges with the institution.` });
   }
   if (profile.exams.length) faqs.push({ question: `Which entrance exams are accepted by ${name}?`, answer: `The active programme mappings list ${profile.exams.slice(0, 6).map((exam) => exam.name).join(', ')}.` });
   if (profile.cutoffs.length) faqs.push({ question: `What are the cutoffs for ${name}?`, answer: `Latest-year, final-round cutoffs are recorded for ${profile.cutoffs.length} programme, category and quota combination(s)${profile.cutoffs[0]?.exam_name ? ` (${String(profile.cutoffs[0].exam_name).replace(/\s+/g, ' ')}${profile.cutoffs[0].year ? ` ${profile.cutoffs[0].year}` : ''})` : ''}. Use the cutoff filters on this page to check your programme, category, quota and round.` });
@@ -789,7 +794,7 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
         </div>
         {/* Gallery photos are shown only in the Gallery section, never in the hero. */}
       </div>
-      <p className="cp-hero-lead">Explore recorded courses, fees, entrance routes, placements, rankings and aggregate student ratings before making your shortlist.</p>
+      <p className="cp-hero-lead cp-hero-lead-generic">Explore recorded courses, fees, entrance routes, placements, rankings and aggregate student ratings before making your shortlist.</p>
       <div className="cp-hero-badges">
         <span className="cp-pill is-verified"><BadgeCheck size={15} aria-hidden="true" /> Evidence-backed profile</span>
         {rating && profile.reviewSummary.count > 0 ? <span className="cp-pill is-rating"><Stars value={rating} /><strong>{rating.toFixed(1)}/5</strong> from {profile.reviewSummary.count} student ratings</span> : null}
@@ -906,7 +911,9 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
       <SectionHeading icon={IndianRupee} subtitle="Recorded tuition fee ranges for each course group">Course Fees at {name}</SectionHeading>
       {renderFeeTable(visibleFeeGroups)}
       {moreFeeGroups.length > 0 && <details className="profile-more cp-more"><summary>Show fees for {moreFeeGroups.length} more courses<ChevronDown size={16} aria-hidden="true" /></summary>{renderFeeTable(moreFeeGroups)}</details>}
-      <p className="cp-footnote">Hostel, mess and other charges are additional and not included.</p>
+      {feeIncludesHostel(profile.institute.id)
+        ? <p className="cp-footnote">The recorded programme fee includes hostel. Mess and other charges are additional.</p>
+        : <p className="cp-footnote">Hostel, mess and other charges are additional and not included.</p>}
     </section>}
 
     {(eligibilityGroups.length > 0 || profile.exams.length > 0 || profile.admissions) && <section id="admission" className="cp-card">
@@ -1024,5 +1031,8 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
       <div className="cp-claim-cta-actions"><ClaimProfileButton slug={slug} /><Link prefetch={false} href={VERIFICATION_POLICY_HREF}>How verification works</Link></div>
     </aside>}
     <div className="cp-data-note"><ShieldCheck size={18} aria-hidden="true" /><p><strong>Data note:</strong> Fees, placements, rankings and reviews are recorded evidence and may change by batch, category, role, recruiter mix or academic year. Verify the latest official information before applying.</p></div>
-  </div></main>;
+  </div>
+    {/* Phones only: Apply stays reachable while scrolling; opens the enquiry popup with this college's courses. */}
+    <StickyApplyBar collegeSlug={slug} collegeName={name} courses={applyCourses} />
+  </main>;
 }

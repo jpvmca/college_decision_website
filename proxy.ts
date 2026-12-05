@@ -29,6 +29,13 @@ export function proxy(request: NextRequest) {
     return new NextResponse('Server Actions are not supported.', { status: 400 });
   }
   const { pathname, searchParams } = request.nextUrl;
+  // Tool URLs are lowercase. Next's page cache treats upper- and lower-case paths as related entries, so a mixed-case
+  // request is sent to the lowercase URL here (a real 301, before any page render or cache lookup).
+  if (/^\/tools(\/|$)/i.test(pathname) && request.method === 'GET' && pathname !== pathname.toLowerCase()) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.toLowerCase();
+    return NextResponse.redirect(url, 301);
+  }
   // /articles keeps server pagination: only a valid ?page=N (N > 1) survives; everything else (type, budget, page=1, ...) goes.
   if (pathname === '/articles' && request.method === 'GET' && searchParams.size > 0) {
     const raw = searchParams.get('page');

@@ -1029,6 +1029,7 @@ export const FOOTER_COMPANY: NavLink[] = [
   { href: '/articles', label: 'Guides & articles' },
   { href: SAATHI_HREF, label: SAATHI_NAME },
   { href: COMPARE_HREF, label: 'Compare colleges' },
+  { href: '/tools', label: 'Tools' },
   { href: '/privacy-policy', label: 'Privacy policy' },
   { href: '/terms-and-conditions', label: 'Terms & conditions' },
   { href: '/disclaimer', label: 'Disclaimer' }

@@ -58,6 +58,8 @@ export function CollegeListResults({ colleges, total, linkableEntities, adFeed =
         city: college.city,
         state: college.state,
         programmeName: college.programme_name || college.course_names || 'College programmes',
+        // course_names lists every matching course; only a single name is safe to show as the applied course.
+        courseName: college.course_names && !college.course_names.includes(',') ? college.course_names : null,
         duration: college.duration === null || college.duration === undefined ? null : String(college.duration),
         lowestFee: college.lowest_fee,
         averageYearFee: college.average_year_fee,

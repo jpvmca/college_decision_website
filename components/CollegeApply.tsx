@@ -6,7 +6,7 @@ import { APPLIED_EVENT, appliedFor, markApplied, openApplyPopup, type ApplyCours
 import { track } from '../lib/journey/track';
 import { reportLeadFailure } from '../lib/lead-report';
 
-type Props = { collegeSlug: string; collegeName: string; courses: ApplyCourse[]; courseIds?: number[]; label?: string; compact?: boolean };
+type Props = { collegeSlug: string; collegeName: string; courses: ApplyCourse[]; courseIds?: number[]; label?: string; compact?: boolean; /** Where the button sits (e.g. 'sticky_bar'); only added to the click_apply tracking event. */ source?: string; /** Lists with many cards: skip the per-college "already applied?" lookup on mount and run it on click instead. */ deferLookup?: boolean };
 
 const loading = new Map<string, Promise<void>>();
 
@@ -30,7 +30,7 @@ function loadApplied(slug: string) {
  * Apply button. `courseIds` scopes it to a programme group (per-course apply); without it the button is the
  * college-level Apply and shows "Applied" once any course here has been applied for.
  */
-export default function CollegeApply({ collegeSlug, collegeName, courses, courseIds, label = 'Apply now', compact = false }: Props) {
+export default function CollegeApply({ collegeSlug, collegeName, courses, courseIds, label = 'Apply now', compact = false, source, deferLookup = false }: Props) {
   const scope = courseIds?.length ? courseIds : null;
   const scoped = scope ? courses.filter((c) => scope.includes(c.id)) : courses;
   const [applied, setApplied] = useState<number[]>([]);
@@ -47,9 +47,9 @@ export default function CollegeApply({ collegeSlug, collegeName, courses, course
     };
     sync();
     window.addEventListener(APPLIED_EVENT, sync);
-    void loadApplied(collegeSlug);
+    if (!deferLookup) void loadApplied(collegeSlug);
     return () => window.removeEventListener(APPLIED_EVENT, sync);
-  }, [collegeSlug]);
+  }, [collegeSlug, deferLookup]);
 
   const isApplied = scope ? scope.some((id) => applied.includes(id)) : applied.length > 0;
   const remaining = scoped.filter((c) => !applied.includes(c.id));
@@ -60,11 +60,21 @@ export default function CollegeApply({ collegeSlug, collegeName, courses, course
     return String((list.find((c) => c.id === Number(interest)) || list[0])?.id || '');
   }, []);
 
-  function start() {
+  async function start() {
     setError('');
-    track('click_apply', { college_slug: collegeSlug });
+    track('click_apply', source ? { college_slug: collegeSlug, source } : { college_slug: collegeSlug });
+    let list = remaining.length ? remaining : scoped;
+    if (deferLookup && readPrefs().token) {
+      // Deferred lookup: a registered student may have applied here already (the token is cleared if it expired).
+      setBusy(true);
+      await loadApplied(collegeSlug);
+      setBusy(false);
+      const done = appliedFor(collegeSlug);
+      if (scope ? scope.some((id) => done.has(id)) : done.size > 0) return;
+      const left = scoped.filter((c) => !done.has(c.id));
+      list = left.length ? left : scoped;
+    }
     const { token, submittedAt } = readPrefs();
-    const list = remaining.length ? remaining : scoped;
     if (!token || !submittedAt) {
       openApplyPopup({ collegeSlug, collegeName, courses: list.length ? list : courses, courseId: Number(defaultCourse(list)) || null });
       return;
@@ -111,7 +121,7 @@ export default function CollegeApply({ collegeSlug, collegeName, courses, course
       {isApplied ? (
         <button type="button" className="button apply-done" disabled aria-disabled="true" title={appliedNames.length ? `Applied for ${appliedNames.join(', ')}` : 'Applied'}>Applied ✓</button>
       ) : (
-        <button type="button" className="button apply-btn" onClick={start} aria-haspopup="dialog">{label}</button>
+        <button type="button" className="button apply-btn" onClick={start} aria-haspopup="dialog" disabled={busy && !confirming} aria-busy={busy && !confirming}>{label}</button>
       )}
       {canApplyMore && !confirming && <button type="button" className="apply-more" onClick={start}>+ Apply for another course</button>}
       {confirming && (

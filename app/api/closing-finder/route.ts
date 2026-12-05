@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const ALLOWED = ['course', 'exam', 'kind', 'value', 'category', 'quota', 'homeState', 'gender', 'branch'];
+const ALLOWED = ['course', 'exam', 'kind', 'value', 'year', 'category', 'quota', 'homeState', 'gender', 'branch'];
 
 /** Proxy used by the College Finder to load rank-exam options (categories, quotas, states, branches). */
 export async function GET(request: NextRequest) {

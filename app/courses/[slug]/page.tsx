@@ -19,6 +19,8 @@ import { plainText } from '../../../lib/readable-text';
 import { courseListingHref, getCourseFacets } from '../../../lib/listings';
 import LastUpdatedByline from '../../../components/LastUpdatedByline';
 import { jsonLdAuthor } from '../../../lib/page-byline';
+import RelatedToolLinks from '../../../components/RelatedToolLinks';
+import MobileClamp from '../../../components/MobileClamp';
 
 function SectionHead({ icon: Icon, title, subtitle }: { icon: LucideIcon; title: string; subtitle?: string }) {
   return <div className="cp-section-head"><span className="cp-section-icon"><Icon size={20} strokeWidth={2} aria-hidden="true" /></span><div><h2>{title}</h2>{subtitle ? <p>{subtitle}</p> : null}</div></div>;
@@ -288,7 +290,7 @@ export default async function CourseProfilePage({ params }: { params: Promise<{ 
           <div className="cp-hero-meta"><span><GraduationCap size={15} aria-hidden="true" /> {profile.course.mode || 'Course'} · India</span></div>
         </div>
       </div>
-      <p className="cp-hero-lead"><AutoLinkedText text={seo.intro} entities={linkableEntities} options={{ excludeHrefs: [`/courses/${slug}`] }} /></p>
+      <MobileClamp lines={4}><p className="cp-hero-lead"><AutoLinkedText text={seo.intro} entities={linkableEntities} options={{ excludeHrefs: [`/courses/${slug}`] }} /></p></MobileClamp>
       <div className="cp-hero-badges"><span className="cp-pill is-verified"><BadgeCheck size={15} aria-hidden="true" /> Evidence-backed profile</span></div>
       <div className="cp-hero-actions">
         <Link prefetch={false} className="button ls-btn-primary" href="/compare-colleges-2026">Compare colleges <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -308,6 +310,8 @@ export default async function CourseProfilePage({ params }: { params: Promise<{ 
       <span className="cp-insight-icon"><Lightbulb size={20} aria-hidden="true" /></span>
       <div><p className="cp-insight-title">Decision note</p><p>{decisionNote(profile, seo.displayName)}</p></div>
     </section>
+
+    <RelatedToolLinks courseSlug={profile.course.slug} courseName={seo.displayName} />
 
     {profile.course.htmlContent && <section className="course-html-content" aria-label={`${seo.displayName} course guide`} dangerouslySetInnerHTML={{ __html: splitLongParagraphs(linkedHtmlContent) }} />}
 

@@ -1,0 +1,469 @@
+/*
+ * Phone pass (4 Dec 2026). Loaded last in app/layout.tsx.
+ * Most traffic is on phones, so this file only tightens what was oversized at <=760px:
+ * header, hero blocks, card padding, heading sizes, stat strips. Desktop rules are untouched;
+ * the only non-media rules here belong to the two phone-only components (MobileClamp, StickyApplyBar).
+ */
+
+/* ---------- MobileClamp: wider screens show everything, no toggle ---------- */
+.m-clamp-toggle { display: none; }
+.ls-hero-copy .m-clamp-body > p { max-width: 540px; margin: 0; color: #dbe7f7; font-size: 16px; line-height: 1.65; }
+.ls-hero-inner.is-solo .ls-hero-copy .m-clamp-body > p { max-width: 680px; }
+
+/* ---------- StickyApplyBar: phones only ---------- */
+.cp-sticky-apply { display: none; }
+
+@media (max-width: 760px) {
+  /* Height of the sticky site header on phones; sticky sub-navs sit just below it. */
+  :root { --m-header-h: 54px; }
+  :root:has(.nav.nav-search-open) { --m-header-h: 103px; }
+
+  /* ===== Header ===== */
+  .nav-inner { gap: 7px 10px; min-height: 0; padding: 7px 0 8px; }
+  /* Side margin so the logo and buttons do not touch the screen edges (same 16px as the page content). */
+  .nav > .wrap { padding-left: 16px; padding-right: 16px; }
+  .nav .brand img { height: 28px; }
+  .nav .mobile-menu-toggle { width: 38px; height: 38px; border-radius: 10px; }
+  /* Login lives in the menu drawer on phones ("College login" at the bottom), not in the header bar. */
+  .nav-login-compact { display: none; }
+  /* Search bar is hidden until the search icon (left of the menu button) is tapped. */
+  .nav-search { display: none; }
+  .nav.nav-search-open .nav-search { display: flex; }
+  .nav-search-toggle {
+    display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 43;
+    width: 38px; height: 38px; padding: 0; border: 1px solid #d6e2f5; border-radius: 10px;
+    background: #fff; color: #0b2447; cursor: pointer;
+  }
+  .nav.nav-search-open .nav-search-toggle { border-color: #0b2447; background: #eef4ff; }
+  .nav .search-form input { padding: 7px 4px 7px 14px; }
+  .nav .search-form button[type="submit"] { margin: 3px; }
+  .site-menu { max-height: calc(100dvh - var(--m-header-h)); }
+
+  /* Sticky sub-navs were tucked under the sticky header (top: 4-8px); park them below it. */
+  .cp-nav,
+  .ls-page .ls-filter,
+  .ex-filter,
+  .course-filter-mobile { top: calc(var(--m-header-h) + 6px); }
+  .cp-card, .cp-page .finder-card, .cp-page .cutoff-section, .cp-page .course-html-content h2 { scroll-margin-top: calc(var(--m-header-h) + 58px); }
+
+  /* ===== Shared type and spacing ===== */
+  .section { padding: 26px 0; }
+  .breadcrumb { font-size: 12.5px; }
+  .ls-crumb, .ex-crumb { margin-bottom: 8px; }
+  .ls-page, .ex-page { padding-top: 10px; }
+
+  /* MobileClamp */
+  .m-clamp-body { font-size: 14px; line-height: 1.55; }
+  .m-clamp-body > p { margin: 0 !important; font-size: inherit !important; line-height: inherit !important; }
+  .m-clamp:not(.is-open) .m-clamp-body { max-height: calc(var(--m-clamp-lines, 4) * 1.55em); overflow: hidden; }
+  .m-clamp.has-more:not(.is-open) .m-clamp-body { -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+  .m-clamp.is-open .m-clamp-body > p + p { margin-top: 8px !important; }
+  .m-clamp.has-more .m-clamp-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; margin-top: 2px; padding: 0; border: 0; background: none; color: #99f6e4; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
+  .m-clamp.is-open .m-clamp-toggle svg { transform: rotate(180deg); }
+  .cp-hero .m-clamp { margin-top: 10px; }
+
+  /* ===== Listing / directory / article hero (.ls-hero) and exams hero (.ex-hero) ===== */
+  .ls-hero-inner, .ex-hero-inner { gap: 12px; padding: 16px 14px 50px; border-radius: 16px; box-shadow: 0 10px 24px rgba(11, 36, 71, .18); }
+  .ls-hero:not(:has(.ls-stats)) .ls-hero-inner, .ls-hero-inner.is-solo { padding-bottom: 16px; }
+  .ls-kicker, .ex-kicker { gap: 5px; padding: 4px 10px; font-size: 11.5px; }
+  .ls-hero h1, .ex-hero h1 { margin: 10px 0 8px; font-size: 22px; line-height: 1.2; letter-spacing: -.02em; }
+  .ls-hero-copy > p, .ex-hero-copy > p { font-size: 14px; line-height: 1.55; }
+  .ls-hero-copy > .page-byline, .ex-hero-copy > .page-byline, .cp-hero-copy > .page-byline { margin: -2px 0 8px; font-size: 12px; }
+  .ls-hero-actions { gap: 8px; margin-top: 12px; }
+  .ls-hero-actions .button { flex: 1 1 auto; justify-content: center; padding: 10px 10px; border-radius: 10px; font-size: 13px; text-align: center; white-space: nowrap; }
+  /* Two CTAs share one row on a phone; the arrow icon is what pushed long labels onto a second row. */
+  .ls-hero-actions .button svg { display: none; }
+  /* The banner image repeats the page title; on a phone it pushed the list a full screen down. Articles keep theirs. */
+  .ls-hero-visual, .ex-hero-visual { display: none; }
+  .ls-hero.is-article .ls-hero-visual { display: block; }
+  .ls-hero.is-article .ls-hero-visual img { border-radius: 12px; box-shadow: none; }
+  .ls-stats, .ex-stats { margin: -36px 8px 0; border-radius: 14px; }
+  .ls-stats > div, .ex-stats > div { padding: 9px 6px; }
+  .ls-stat-icon, .ex-stat-icon { display: none; }
+  .ls-stat-value, .ex-stat-value { font-size: 16px; }
+  .ls-stat-label, .ex-stat-label { font-size: 11.5px; line-height: 1.3; }
+  .cm-hero-points { gap: 4px 12px; margin-top: 10px; }
+  .cm-hero-points span { font-size: 12.5px; }
+
+  /* Section headings on listing pages */
+  .ls-head { margin: 4px 0 10px; }
+  .ls-eyebrow, .ex-eyebrow { margin-bottom: 3px; font-size: 11px; }
+  .ls-head h2, .ls-page .listing-main > h2, .ex-upcoming h2 { font-size: 19px; line-height: 1.3; }
+  .ls-count, .ex-count { margin-bottom: 10px; font-size: 13px; }
+
+  /* ===== College cards in lists ===== */
+  .ls-page .decision-results-list { gap: 10px; margin-top: 10px; }
+  .ls-page .decision-results-list .decision-result { gap: 2px; padding: 12px; border-radius: 14px; }
+  .ls-page .college-card-heading { flex-wrap: nowrap; gap: 8px; }
+  .ls-page .college-card-title-row { gap: 10px; }
+  .ls-page .college-card-title-row .institute-logo { width: 42px; height: 42px; flex-basis: 42px; padding: 4px; border-radius: 10px; }
+  .ls-page .decision-result h3 { font-size: 15.5px; line-height: 1.3; }
+  .ls-page .college-card-title-row strong { font-size: 13.5px; line-height: 1.35; }
+  .ls-page .college-type-pill { padding: 2px 8px; font-size: 11px; }
+  .ls-page .college-location { font-size: 13px; }
+  .ls-page .decision-result p { margin-top: 6px; font-size: 13.5px; line-height: 1.5; }
+  .ls-page .college-facts { gap: 6px; margin-top: 4px; }
+  .ls-page .college-facts span { padding: 4px 8px; border-radius: 8px; font-size: 11.5px; }
+  .ls-page .decision-card-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+  .ls-page .decision-card-highlights span { padding: 6px 8px; border-radius: 8px; font-size: 11px; }
+  .ls-page .decision-card-highlights b { margin-top: 1px; font-size: 12.5px; }
+  .ls-page .decision-result-actions { gap: 8px; margin-top: 10px; padding-top: 10px; }
+  .ls-page .decision-result-actions .decision-actions { flex-wrap: nowrap; width: 100%; }
+  .ls-page .decision-result-actions button { flex: 1 1 0; width: auto; min-width: 0; padding: 9px 8px; font-size: 12.5px; white-space: nowrap; }
+  .ls-page .decision-result-actions .college-apply > .apply-btn,
+  .ls-page .decision-result-actions .college-apply > .apply-done { flex: 1 1 100%; min-height: 40px; font-size: 14px; }
+
+  /* Summary table + guide above the list */
+  .ls-rank-note { font-size: 13.5px; }
+  .listing-top-table th, .listing-top-table td { padding: 8px 10px; font-size: 13.5px; }
+  .listing-top-table { min-width: 520px; }
+  .ls-page .cutoff-section.listing-guide { margin-top: 14px; }
+  .listing-related { margin-top: 18px; padding: 14px 12px; }
+  .listing-related-links { gap: 6px; }
+  .listing-related-links a { padding: 5px 10px; font-size: 12.5px; }
+  .course-filter-mobile { margin: 10px 0 4px; }
+  .course-filter-trigger { padding: 9px 14px; }
+  .ls-page .ls-filter { padding: 6px; border-radius: 12px; }
+  .ls-page .budget-tab { padding: 5px 10px; font-size: 12.5px; }
+
+  /* ===== Course / article directory cards: small thumbnail beside the title instead of a tall banner ===== */
+  .ls-courses { gap: 10px; }
+  .ls-course { display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 10px; align-items: start; padding: 10px; border-radius: 14px; }
+  .ls-course-media { grid-column: 1; grid-row: 1 / span 3; aspect-ratio: 4 / 3; border-radius: 9px; }
+  .ls-course-tag { display: none; }
+  .ls-course-body { display: contents; }
+  .ls-course-body > * { grid-column: 1 / -1; }
+  .ls-course-body > .ls-course-top, .ls-course-body > h2, .ls-course-body > .ls-course-lead { grid-column: 2; }
+  .ls-course-top { margin-bottom: 3px; }
+  .ls-tag { padding: 2px 8px; font-size: 11px; }
+  .ls-course h2 { font-size: 15.5px; line-height: 1.3; }
+  .ls-course-lead { margin-top: 3px; font-size: 12.5px; line-height: 1.45; }
+  .ls-facts { gap: 6px; margin-top: 8px; }
+  .ls-facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 6px 9px; border-radius: 9px; }
+  .ls-facts dt { font-size: 10.5px; }
+  .ls-facts dd { margin: 0; font-size: 13.5px; }
+  .ls-guide-facts { gap: 5px; margin-top: 8px; }
+  .ls-guide-facts span { padding: 3px 8px; font-size: 11.5px; }
+  .ls-rating { margin-top: 6px; font-size: 12.5px; }
+  .ls-course-link { margin-top: 0; padding-top: 8px; font-size: 13px; }
+
+  /* ===== Exams directory ===== */
+  .ex-upcoming { margin: 16px 0 4px; }
+  .ex-upcoming-head { margin-bottom: 8px; }
+  .ex-upcoming-list { gap: 6px; }
+  .ex-upcoming-list a { gap: 10px; padding: 8px; border-radius: 12px; }
+  .ex-date { flex-basis: 42px; height: 44px; border-radius: 10px; }
+  .ex-date strong { font-size: 16px; }
+  .ex-date small { margin-top: -4px; font-size: 10px; }
+  .ex-upcoming-copy strong { font-size: 13.5px; }
+  .ex-dir { margin-top: 14px; }
+  /* Filter chips scroll sideways in one row instead of wrapping into a tall sticky block. */
+  .ex-filter { flex-wrap: nowrap; gap: 6px; padding: 6px; overflow-x: auto; border-radius: 12px; scrollbar-width: none; }
+  .ex-filter::-webkit-scrollbar { display: none; }
+  .ex-page .exam-course-filter a, .ex-page .exam-course-filter button { flex: 0 0 auto; padding: 5px 10px; font-size: 12.5px; white-space: nowrap; }
+  .ex-list { gap: 10px; }
+  .ex-card { gap: 8px; padding: 12px; border-radius: 14px; }
+  .ex-page .exam-card-heading { gap: 10px; }
+  .ex-logo { flex-basis: 42px; width: 42px; height: 42px; border-radius: 10px; font-size: 14px; }
+  .ex-logo .exam-logo { width: 34px !important; height: 34px !important; }
+  .ex-card-top { gap: 6px; margin-bottom: 2px; }
+  .ex-tag { padding: 2px 8px; font-size: 11px; }
+  .ex-page .exam-state { padding: 2px 8px; font-size: 11px; }
+  .ex-page .exam-card-copy h2 { font-size: 16px; line-height: 1.3; }
+  .ex-page .exam-card-copy p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; }
+  .ex-page .exam-card-facts { gap: 6px; }
+  .ex-page .exam-card-facts > div { flex-basis: calc(50% - 6px); padding: 6px 9px; border-radius: 9px; }
+  .ex-page .exam-card-facts dt { font-size: 10.5px; }
+  .ex-page .exam-card-facts dd { margin-top: 1px; font-size: 13px; }
+  .ex-page .exam-card-label { margin: 0 0 4px; font-size: 12px; }
+  /* Programme and college chips: one sideways-scrolling row each instead of 4-6 stacked rows per card. */
+  .ex-page .profile-chips, .ex-colleges { flex-wrap: nowrap; gap: 5px; margin-right: -12px; padding-right: 12px; overflow-x: auto; scrollbar-width: none; }
+  .ex-page .profile-chips::-webkit-scrollbar, .ex-colleges::-webkit-scrollbar { display: none; }
+  .ex-page .profile-chips > *, .ex-colleges > * { flex: 0 0 auto; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ex-page .profile-chips span { padding: 3px 8px; font-size: 11.5px; }
+  .ex-colleges a, .ex-colleges .ex-more { padding: 3px 8px; font-size: 11.5px; }
+  .ex-page .exam-card-footer { gap: 8px; padding-top: 8px; }
+  .ex-metrics { gap: 4px 12px; font-size: 12px; }
+  .ex-card-link { padding: 8px 12px; font-size: 13px; }
+
+  /* ===== Profile pages (.cp-page): college, course, exam, cutoff ===== */
+  .cp-page { padding-top: 10px; }
+  .cp-page .wrap { gap: 10px; }
+  .cp-hero { padding: 16px 14px 46px; border-radius: 16px; box-shadow: 0 10px 24px rgba(11, 36, 71, .18); }
+  .cp-hero-top { gap: 12px; }
+  /* College logo sits beside the name instead of on its own row. */
+  .cp-hero-top:has(> .cp-hero-logo) { flex-wrap: nowrap; }
+  .cp-hero-logo { flex-basis: 54px; width: 54px; height: 54px; padding: 5px; border-radius: 12px; box-shadow: 0 6px 14px rgba(3, 15, 35, .26); }
+  .cp-eyebrow { margin-bottom: 4px; font-size: 10.5px; letter-spacing: .1em; }
+  .cp-hero h1 { margin-bottom: 6px; font-size: 21px; line-height: 1.22; letter-spacing: -.015em; }
+  .cp-hero-meta { gap: 4px 12px; font-size: 12.5px; }
+  .cp-hero-lead { margin-top: 10px; font-size: 14px; line-height: 1.55; }
+  /* The college-profile lead is the same sentence on every college; the facts strip below says more. */
+  .cp-hero-lead-generic { display: none; }
+  .cp-hero-badges { gap: 6px; margin-top: 10px; }
+  .cp-pill { gap: 5px; padding: 4px 9px; font-size: 12px; }
+  .cp-hero-actions { gap: 8px; margin-top: 12px; }
+  .cp-hero-actions .button { flex: 1 1 calc(50% - 4px); min-width: 0; padding: 9px 8px; border-radius: 10px; font-size: 13px; text-align: center; }
+  .cp-hero .college-apply .apply-btn { padding: 11px 16px; font-size: 14.5px; }
+  /* Course banner repeats the title; the facts strip is more useful above the fold. */
+  .cp-hero-media { display: none; }
+  /* Year / related links: two per row instead of one full-width button each. */
+  .cp-hero .cutoff-year-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .cp-hero .cutoff-year-links .button { justify-content: center; padding: 7px 6px; border-radius: 9px; font-size: 12.5px; line-height: 1.3; text-align: center; }
+
+  .cp-page .wrap > .cp-glance { margin-top: -40px; padding: 0 6px; }
+  .cp-glance-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 14px; }
+  .cp-glance-item { gap: 1px; padding: 9px 8px; }
+  .cp-glance-icon { display: none; }
+  /* 3 columns: a short last row stretches so no empty grey cell is left. */
+  .cp-glance-item:last-child:nth-child(3n + 1) { grid-column: span 3; }
+  .cp-glance-item:last-child:nth-child(3n + 2) { grid-column: span 2; }
+  .cp-glance-item strong { font-size: 14.5px; line-height: 1.25; }
+  .cp-glance-item > span { font-size: 11.5px; line-height: 1.3; }
+  .cp-glance-item small { font-size: 10.5px; }
+  .cp-glance h2 { font-size: 17px; }
+
+  .cp-insight { gap: 10px; padding: 12px; border-radius: 14px; }
+  .cp-insight-icon { flex-basis: 30px; width: 30px; height: 30px; border-radius: 9px; }
+  .cp-insight-title { margin-bottom: 2px; font-size: 11px; }
+  .cp-insight p:last-child { font-size: 13.5px; line-height: 1.55; }
+
+  .cp-nav { padding: 4px; border-radius: 12px; }
+  .cp-nav-track a { padding: 6px 10px; border-radius: 8px; font-size: 13px; }
+
+  .cp-card { padding: 14px 12px; border-radius: 14px; }
+  .cp-section-head { gap: 10px; margin-bottom: 12px; padding-bottom: 10px; }
+  .cp-section-icon { flex-basis: 32px; width: 32px; height: 32px; border-radius: 9px; }
+  .cp-section-icon svg { width: 17px; height: 17px; }
+  .cp-section-head h2 { font-size: 17.5px; line-height: 1.28; }
+  .cp-section-head p { margin-top: 2px; font-size: 12.5px; }
+  .cp-card h3 { margin: 18px 0 8px; font-size: 15px; }
+  .cp-card p { font-size: 14.5px; line-height: 1.6; }
+  .cp-footnote { margin-top: 12px; padding: 10px 12px; font-size: 12.5px; }
+  .cp-related-tool { padding: 12px; }
+  .cp-related-tool strong { font-size: 14px; }
+  .cp-data-note { font-size: 12.5px; }
+
+  /* Long-form content blocks on course / exam / cutoff pages */
+  .cp-page .course-html-content,
+  .cp-page .exam-schedule-card,
+  .cp-page .exam-events,
+  .cp-page .course-geo-links,
+  .cp-page .finder-card,
+  .cp-page .cutoff-section { padding: 14px 12px; border-radius: 14px; }
+  .cp-page .course-html-content { font-size: 15px; line-height: 1.6; }
+  .course-html-article h2, .cp-page .course-html-content > h2 { margin: 24px 0 8px; font-size: 18.5px; line-height: 1.3; }
+  .course-html-article h3, .cp-page .course-html-content h3 { font-size: 16px; line-height: 1.35; }
+  .cp-page .exam-schedule-card h2, .cp-page .exam-events h2, .cp-page .finder-card h2, .cp-page .cutoff-section > h2, .cp-page .course-geo-links h2 { margin-bottom: 10px; font-size: 18.5px; line-height: 1.3; }
+  .cp-page .exam-events-table { font-size: 13.5px; }
+  .cp-page .exam-events-table th { padding: 8px 10px; font-size: 11px; }
+  .cp-page .exam-events-table td { padding: 9px 10px; }
+
+  /* ===== Homepage ===== */
+  .hp { padding-top: 8px; }
+  .hp h2 { font-size: 20px; line-height: 1.25; }
+  .hp-hero-inner { gap: 10px; padding: 16px 14px 66px !important; border-radius: 16px; }
+  .hp-kicker { padding: 4px 10px; font-size: 11.5px; }
+  .hp-hero h1 { margin: 10px 0 8px; font-size: 23px; line-height: 1.18; letter-spacing: -.02em; }
+  .hp-hero-copy > p { font-size: 14px; line-height: 1.55; }
+  .hp-hero-actions { gap: 8px; margin-top: 12px; }
+  .hp-hero-actions .button { padding: 10px 10px; border-radius: 10px; font-size: 13.5px; white-space: nowrap; }
+  .hp-hero-actions .button svg { display: none; }
+  .hp-quick { gap: 5px; margin-top: 12px; }
+  .hp-quick span { font-size: 12px; }
+  .hp-quick a { padding: 3px 9px; font-size: 12px; }
+  .hp-hero-visual { max-width: 230px; margin-top: 0; }
+  .hp-float { display: none; }
+  .hp-hero > .wrap:last-child { margin-top: -54px; padding: 0 8px; }
+  .hp-stats { border-radius: 14px; }
+  .hp-stats > div { padding: 9px 10px; column-gap: 8px; }
+  .hp-stat-icon { width: 28px; height: 28px; border-radius: 8px; }
+  .hp-stat-icon svg { width: 15px; height: 15px; }
+  .hp-stat-value { font-size: 16px; }
+  .hp-stat-label { font-size: 11.5px; }
+  .hp .hp-tool { padding: 16px 0 4px; }
+  .hp-section { padding: 18px 0; }
+  .hp-heading { gap: 8px; margin-bottom: 12px; }
+  .hp-heading p:not(.hp-eyebrow) { margin-top: 4px; font-size: 13.5px; line-height: 1.5; }
+  .hp-upcoming { padding-top: 16px; }
+  .hp-upcoming-list { gap: 6px; }
+  .hp-upcoming-list a { gap: 10px; padding: 8px; border-radius: 12px; }
+  .hp-upcoming-copy strong { font-size: 13.5px; }
+  .hp-features { gap: 8px; }
+  .hp-feature { grid-template-columns: 36px 1fr; column-gap: 10px; gap: 3px 10px; padding: 12px; border-radius: 14px; }
+  .hp-feature-icon { width: 36px; height: 36px; border-radius: 10px; }
+  .hp-feature-tag { font-size: 10.5px; }
+  .hp-feature h3 { font-size: 15px; }
+  .hp-feature p { font-size: 13.5px; line-height: 1.5; }
+  .hp-grid { gap: 10px; }
+  .hp-card { border-radius: 14px; }
+  .hp-tag { padding: 2px 8px; font-size: 11px; }
+  .hp-logo { width: 42px; height: 42px; border-radius: 10px; }
+  .hp-logo img, .hp-logo .institute-logo { width: 34px !important; height: 34px !important; }
+  .hp-facts { margin-top: 8px; border-radius: 10px; }
+  .hp-facts > div { padding: 6px 9px; }
+  .hp-facts dd { font-size: 13px; }
+  .hp-rating { margin-top: 6px; font-size: 12.5px; }
+  /* College card: logo beside the name (it used to take a row of its own). */
+  .hp-college { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 10px; align-items: start; padding: 12px; }
+  .hp-college-top { display: contents; }
+  .hp-college .hp-logo { grid-column: 1; grid-row: 1 / span 3; }
+  .hp-college h3 { grid-column: 2; grid-row: 1; font-size: 15px; line-height: 1.3; }
+  .hp-college .hp-loc { grid-column: 2; grid-row: 2; margin-top: 2px; font-size: 12.5px; }
+  .hp-college .hp-tags { grid-column: 2; grid-row: 3; justify-content: flex-start; margin-top: 5px; }
+  .hp-college > .hp-facts, .hp-college > .hp-college-courses, .hp-college > .hp-card-link { grid-column: 1 / -1; }
+  .hp-college-courses { margin-top: 8px; font-size: 12.5px; line-height: 1.5; }
+  /* Course card: thumbnail beside the facts. */
+  .hp-course { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: start; }
+  .hp-course-media { aspect-ratio: 4 / 3; margin: 10px 0 10px 10px; border-radius: 9px; }
+  .hp-media-tag { display: none; }
+  .hp-course-body, .hp-guide-body { padding: 10px 12px 12px; }
+  .hp-exam { padding: 12px; }
+  .hp-exam-top { gap: 10px; }
+  .hp-exam h3 { font-size: 15px; }
+  .hp-course h3, .hp-guide h3 { font-size: 15px; line-height: 1.35; }
+  .hp-guides { gap: 10px; }
+  .hp-guide { display: grid; grid-template-columns: 104px minmax(0, 1fr); }
+  .hp-guide-media { height: 100%; aspect-ratio: auto; min-height: 84px; }
+  .hp-guide-body { gap: 4px; }
+  .hp-guide-body > p { font-size: 12.5px; line-height: 1.45; }
+  .hp-card-link { padding-top: 8px; font-size: 13px; }
+  .hp-cta { gap: 12px; padding: 16px 14px; border-radius: 16px; }
+  .hp-cta h2 { font-size: 18px; }
+  .hp-cta p { font-size: 13.5px; }
+
+  /* Decision tool (homepage + modal) */
+  .inline-decision-form { padding: 14px 12px; border-radius: 14px; }
+  .inline-decision-form h2 { margin: 2px 0 4px; font-size: 20px; }
+  .inline-decision-form > p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+  /* The step chips repeat the field labels right below them. */
+  .decision-journey { display: none; }
+  .inline-decision-form .decision-form { gap: 10px; margin-top: 10px; padding: 12px; }
+  .decision-modal { padding: 18px 14px; }
+  .decision-modal h2, .decision-results-modal h2 { font-size: 20px; }
+  .decision-results-modal { padding: 18px 12px; border-radius: 16px; }
+  .decision-results-backdrop { padding: 8px; }
+
+  /* ===== Compare tool ===== */
+  .cm-page > .section { padding: 18px 0; }
+  .cm-page .compare-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cm-page .compare-slot { min-height: 0; border-radius: 14px; }
+  .cm-page .compare-slot-empty { gap: 3px; min-height: 108px; padding: 10px 8px; font-size: 13.5px; }
+  .cm-page .compare-slot-empty small { font-size: 11.5px; }
+  .cm-page .compare-plus { width: 34px; height: 34px; border-radius: 10px; }
+  .cm-page .compare-plus svg { width: 18px; height: 18px; }
+  .cm-page .compare-slot-filled { grid-column: 1 / -1; padding: 12px; }
+  .cm-page .compare-content-list div { padding: 12px; border-radius: 12px; }
+  .cm-page .compare-method-card { padding: 16px 14px; border-radius: 14px; }
+  .cm-page .compare-faq-grid { gap: 8px; }
+  .cm-page .compare-faq-grid article { padding: 12px; border-radius: 12px; }
+  .cm-page .compare-faq-grid h3 { font-size: 15px; line-height: 1.35; }
+  .cm-page .compare-faq-grid p, .cm-page .compare-content-list p { font-size: 13.5px; line-height: 1.55; }
+
+  /* ===== Search results ===== */
+  .ls-search-box { padding: 10px; border-radius: 14px; }
+  .search-groups { gap: 14px; }
+  .search-group h2 { margin-bottom: 6px; font-size: 16px; }
+  .search-group-list { gap: 6px; }
+  .search-hit { padding: 9px 11px; border-radius: 10px; }
+  .search-hit strong { font-size: 14px; }
+  .search-hit small { margin-top: 1px; font-size: 12.5px; }
+  /* Unpublished colleges: "View" sits beside the name instead of on its own row. */
+  .search-hit.is-preview { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+  .search-hit.is-preview > div:first-child { flex: 1 1 auto; min-width: 0; }
+  .ls-page .search-hit-view { flex: 0 0 auto; margin: 0; padding: 7px 12px; font-size: 12.5px; }
+
+  /* ===== Articles: comparison + guide bodies ===== */
+  .ls-prose, .ls-panel, .ls-page .college-comparison-article { padding: 14px 12px; border-radius: 14px; }
+  .ls-prose h2 { margin: 20px 0 8px; font-size: 18.5px; line-height: 1.3; }
+  .ls-prose h3 { margin: 14px 0 6px; font-size: 16px; }
+  .ls-prose p, .ls-prose li { font-size: 15px; line-height: 1.6; }
+  .ls-prose .grid { gap: 8px; margin: 12px 0; }
+  .ls-prose .card, .ls-page article.card { padding: 12px; border-radius: 12px; }
+  .ls-page .college-comparison-article h2 { font-size: 18.5px; line-height: 1.3; }
+  .ls-page .college-comparison-article h3 { font-size: 16px; }
+  .ls-page .article-intro { font-size: 15px; line-height: 1.6; }
+  .collapsible-content-body h2 { font-size: 18.5px; line-height: 1.3; }
+  .ls-404 { padding: 20px 14px; border-radius: 16px; }
+  .ls-404 h1 { font-size: 24px; }
+  .ls-404 p { font-size: 14px; }
+
+  /* ===== Footer ===== */
+  .footer { margin-top: 18px; padding: 20px 0; }
+  .footer-grid { gap: 16px 14px; }
+
+  /* ===== Enquiry popup (bottom sheet): fits one phone screen without scrolling ===== */
+  .lead-sheet { padding: 14px 14px calc(12px + env(safe-area-inset-bottom)); }
+  .lead-sheet::before { margin: -4px auto 8px; }
+  .lead-head { margin-bottom: 10px; }
+  .lead-badge { margin-bottom: 5px; padding: 3px 9px; font-size: .68rem; }
+  .lead-head h2, .lead-done h2 { font-size: 1.05rem; }
+  .lead-head p, .lead-done p { font-size: .82rem; line-height: 1.4; }
+  .lead-grid { gap: 8px; }
+  .lead-field { gap: 3px; font-size: .76rem; }
+  .lead-field input, .lead-field select, .lead-phone { min-height: 40px; }
+  .lead-phone input { min-height: 38px; }
+  .lead-location { min-height: 38px; font-size: .84rem; }
+  .lead-submit { min-height: 46px; margin-top: 10px; }
+  .lead-note { margin-top: 6px; font-size: .68rem; }
+
+  /* ===== Fixed Apply bar on the college profile ===== */
+  .cp-sticky-apply { position: fixed; z-index: 900; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #dbe5f2; background: rgba(255, 255, 255, .97); box-shadow: 0 -8px 24px rgba(15, 35, 75, .14); }
+  .cp-sticky-apply-copy { display: grid; flex: 1 1 auto; gap: 1px; min-width: 0; line-height: 1.25; }
+  .cp-sticky-apply-copy strong { overflow: hidden; color: #142033; font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
+  .cp-sticky-apply-copy span { color: #0f766e; font-size: 11.5px; font-weight: 700; }
+  .cp-sticky-apply .college-apply { position: static; flex: 0 0 auto; flex-direction: column; align-items: flex-end; gap: 0; }
+  .cp-sticky-apply .college-apply > .apply-btn,
+  .cp-sticky-apply .college-apply > .apply-done { min-height: 44px; margin: 0; padding: 0 22px; border-radius: 12px; font-size: 15px; font-weight: 800; }
+  .cp-sticky-apply .college-apply > .apply-btn { border: 0; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; box-shadow: 0 6px 16px rgba(234, 88, 12, .32); }
+  .cp-sticky-apply .college-apply > .apply-done { min-height: 34px; padding: 0 14px; font-size: 13px; }
+  .cp-sticky-apply .apply-more { padding: 2px 0 0; font-size: 12px; }
+  /* Registered students get the short "confirm course" card: open it upward, above the bar. */
+  .cp-sticky-apply .apply-confirm { position: fixed; top: auto; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); left: 12px; width: auto; }
+  /* Keep the page end and the Saathi launcher clear of the bar; hide the bar under the open menu. */
+  html.has-sticky-apply .site { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+  html.has-sticky-apply .cds-fab { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .site:has(.nav-menu-open) .cp-sticky-apply { display: none; }
+}
+
+/* ===== Floating "Apply now" (opens the enquiry form), parked just above the Saathi launcher (desktop and phone) =====
+   Slides in from the right, pulses/shines, then .is-icon drops the label. */
+.enq-fab {
+  position: fixed; z-index: 890; right: 20px; bottom: calc(90px + env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 5px 15px 5px 5px;
+  overflow: hidden; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff;
+  font: inherit; font-size: 14px; font-weight: 800; letter-spacing: .01em; white-space: nowrap;
+  box-shadow: 0 10px 22px rgba(234, 88, 12, .38), 0 0 0 3px rgba(255, 255, 255, .85);
+  transition: right .45s ease, padding .45s ease, gap .45s ease;
+  animation: enq-fab-in .6s cubic-bezier(.2, .9, .25, 1.15) both, enq-fab-pop 3.2s ease-in-out .8s infinite;
+}
+.enq-fab-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #ea580c; animation: enq-fab-wiggle 3.2s ease-in-out .8s infinite; }
+.enq-fab-text { max-width: 96px; overflow: hidden; opacity: 1; transition: max-width .45s ease, opacity .25s ease; }
+.enq-fab::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5), transparent);
+  transform: skewX(-18deg); animation: enq-fab-shine 3.2s ease-in-out .8s infinite;
+}
+.enq-fab:active { filter: brightness(.95); }
+body:has(.nav-menu-open) .enq-fab { display: none; }
+/* Desktop: the Saathi nudge bubble opens in the same corner, so sit above it while it is showing. */
+body:has(.cds-nudge) .enq-fab { bottom: calc(230px + env(safe-area-inset-bottom)); }
+@media (max-width: 760px) {
+  /* Phones: the Saathi launcher is a 60px circle - sit just above it, centred over it once icon-only. */
+  .enq-fab { right: 14px; bottom: calc(84px + env(safe-area-inset-bottom)); }
+  /* Phones only: after the intro the label is dropped and a 44px icon circle stays. Desktop keeps "Apply now". */
+  .enq-fab.is-icon { right: 22px; gap: 0; padding: 5px; }
+  .enq-fab.is-icon .enq-fab-text { max-width: 0; opacity: 0; }
+  body:has(.cds-nudge) .enq-fab { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+@keyframes enq-fab-in { from { opacity: 0; transform: translateX(calc(100% + 24px)); } to { opacity: 1; transform: none; } }
+@keyframes enq-fab-pop { 0%, 14%, 100% { transform: none; } 7% { transform: scale(1.07); } }
+@keyframes enq-fab-wiggle { 0%, 16%, 100% { transform: none; } 4% { transform: rotate(-14deg); } 8% { transform: rotate(12deg); } 12% { transform: rotate(-6deg); } }
+@keyframes enq-fab-shine { 0%, 100% { left: -60%; } 24%, 99% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .enq-fab, .enq-fab-icon, .enq-fab::after { animation: none; } .enq-fab, .enq-fab-text { transition: none; } }
+
+/* Narrow phones: drop button icons so two hero buttons still share a row. */
+@media (max-width: 380px) {
+  .cp-hero-actions .button svg { display: none; }
+}
