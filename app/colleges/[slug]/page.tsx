@@ -675,6 +675,14 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
     rating && profile.reviewSummary.count ? { icon: Star, value: `${rating.toFixed(1)}/5`, label: 'Student rating', note: plural(profile.reviewSummary.count, 'rating') } : null,
     profile.exams.length ? { icon: GraduationCap, value: String(profile.exams.length), label: 'Entrance exams', note: profile.exams.slice(0, 3).map((exam) => exam.name).join(', ') } : null
   ].filter((item): item is { icon: LucideIcon; value: string; label: string; note: string } => Boolean(item)).slice(0, 6);
+  // Hero lead: built only from this college's own records (never a generic sentence).
+  const heroType = ['private', 'public'].includes(String(profile.institute.instituteType || '').toLowerCase()) ? String(profile.institute.instituteType).toLowerCase() : '';
+  const heroKind = `${heroType ? `${heroType} ` : ''}${profile.institute.isUniversity ? 'university' : 'institution'}`;
+  const heroFamilies = courseFamilies(profile).map((family) => family.name).filter(Boolean);
+  const heroFamilyList = heroFamilies.length > 3
+    ? `${heroFamilies.slice(0, 3).join(', ')} and ${heroFamilies.length - 3} more`
+    : heroFamilies.length > 1 ? `${heroFamilies.slice(0, -1).join(', ')} and ${heroFamilies[heroFamilies.length - 1]}` : heroFamilies[0] || '';
+  const heroExams = profile.exams.slice(0, 3);
   const recruiterNames = Array.from(new Map(profile.recruiters.map((recruiter) => plainText(recruiter.name, '')).filter(Boolean).map((recruiter) => [recruiter.toLowerCase(), recruiter])).values());
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -779,24 +787,29 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
     <nav className="breadcrumb cp-breadcrumb" aria-label="Breadcrumb"><Link prefetch={false} href="/">Home</Link><span aria-hidden="true">›</span><Link prefetch={false} href="/colleges">Colleges</Link><span aria-hidden="true">›</span><span aria-current="page">{name}</span></nav>
     <AdSlot slotKey="college_top" thin={adThin} />
 
-    <header className="cp-hero">
+    <header className="cp-hero cp-hero--college">
       <div className="cp-hero-top">
         <div className="cp-hero-logo"><img src={profile.institute.logo ? imageUrl(profile.institute.logo, 192, { quality: 85 }) : staticImageUrl('/logo.svg')} alt={profile.institute.logo ? `${name} college logo` : 'College Decision logo'} width="112" height="112" /></div>
         <div className="cp-hero-copy">
           <p className="cp-eyebrow">College profile · {currentYear}</p>
-          <h1>{name}{city ? `, ${city}` : ''}</h1>
-          <LastUpdatedByline updatedAt={profile.updatedAt} />
+          <h1>{name}{city && !name.trim().toLowerCase().endsWith(city.trim().toLowerCase()) ? `, ${city}` : ''}</h1>
           <div className="cp-hero-meta">
-            <span><MapPin size={15} aria-hidden="true" /> {location || 'India'}</span>
-            <span><Landmark size={15} aria-hidden="true" /> <span className="cp-capitalize">{profile.institute.instituteType || 'College'}</span>{profile.institute.isUniversity ? ' · University' : ''}</span>
-            {profile.institute.establishmentYear ? <span><CalendarDays size={15} aria-hidden="true" /> Est. {profile.institute.establishmentYear}</span> : null}
+            <span><MapPin size={14} aria-hidden="true" /> {location || 'India'}</span>
+            <span><Landmark size={14} aria-hidden="true" /> <span className="cp-capitalize">{profile.institute.instituteType || 'College'}</span>{profile.institute.isUniversity ? ' · University' : ''}</span>
+            {profile.institute.establishmentYear ? <span><CalendarDays size={14} aria-hidden="true" /> Est. {profile.institute.establishmentYear}</span> : null}
           </div>
         </div>
         {/* Gallery photos are shown only in the Gallery section, never in the hero. */}
       </div>
-      <p className="cp-hero-lead cp-hero-lead-generic">Explore recorded courses, fees, entrance routes, placements, rankings and aggregate student ratings before making your shortlist.</p>
-      <div className="cp-hero-badges">
-        <span className="cp-pill is-verified"><BadgeCheck size={15} aria-hidden="true" /> Evidence-backed profile</span>
+      <p className="cp-hero-lead">
+        {name} is a {heroKind}{location ? ` in ${location}` : ''}{profile.institute.establishmentYear ? `, established in ${profile.institute.establishmentYear}` : ''}.
+        {profile.programmes.length > 0 ? <> It has <strong>{plural(profile.programmes.length, 'programme')}</strong> on record{heroFamilyList ? ` across ${heroFamilyList}` : ''}{fees.yearMin ? <>, with annual fees from <strong>{money(fees.yearMin)}</strong></> : null}.</> : null}
+        {heroExams.length > 0 ? <> Entrance exams on record: {heroExams.map((exam, index) => {
+          const href = findPublishedHref(linkableEntities, 'exam', exam.slug);
+          return <span key={exam.id}>{index ? ', ' : ''}{href ? <Link prefetch={false} href={href}>{exam.name}</Link> : exam.name}</span>;
+        })}{profile.exams.length > heroExams.length ? ` and ${profile.exams.length - heroExams.length} more` : ''}.</> : null}
+      </p>
+      {(rating && profile.reviewSummary.count > 0) || verification.verified || bestRank ? <div className="cp-hero-badges">
         {rating && profile.reviewSummary.count > 0 ? <span className="cp-pill is-rating"><Stars value={rating} /><strong>{rating.toFixed(1)}/5</strong> from {profile.reviewSummary.count} student ratings</span> : null}
         {verification.verified
           ? verification.verificationDue
@@ -806,7 +819,7 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
               : <Link prefetch={false} className="cp-pill is-claim-verified" href={VERIFICATION_POLICY_HREF} title="Profile claimed and verified by the college"><ShieldCheck size={15} aria-hidden="true" /> Verified by college</Link>
           : null}
         {bestRank ? <span className="cp-pill is-rank"><Trophy size={14} aria-hidden="true" /> {bestRank.label}{bestRank.year ? ` ${bestRank.year}` : ''} <strong>#{bestRank.rank}</strong>{bestRank.course ? ` · ${bestRank.course}` : ''}</span> : null}
-      </div>
+      </div> : null}
       <div className="cp-hero-actions">
         <CollegeApply collegeSlug={slug} collegeName={name} courses={applyCourses} label={`Apply to ${name.length > 28 ? 'this college' : name}`} />
         {profile.brochure?.available ? <BrochureDownload collegeSlug={slug} collegeName={name} courses={applyCourses} sizeBytes={profile.brochure.sizeBytes} /> : null}
@@ -814,6 +827,10 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
         <Link prefetch={false} className="button cp-btn-ghost" href="/compare-colleges-2026"><ArrowLeftRight size={15} aria-hidden="true" /> Compare colleges</Link>
         {officialWebsite && <a className="button cp-btn-ghost" href={officialWebsite} target="_blank" rel={OFFICIAL_WEBSITE_REL}><Globe2 size={15} aria-hidden="true" /> Official website</a>}
         {cutoffs?.data?.length ? <Link prefetch={false} className="button cp-btn-ghost" href={`/colleges/${slug}/cutoff`}><Target size={15} aria-hidden="true" /> View cutoff</Link> : null}
+      </div>
+      <div className="cp-hero-foot">
+        <span className="cp-hero-trust"><BadgeCheck size={14} aria-hidden="true" /> Evidence-backed profile</span>
+        <LastUpdatedByline updatedAt={profile.updatedAt} />
       </div>
     </header>
 
