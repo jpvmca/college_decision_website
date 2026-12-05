@@ -749,3 +749,30 @@ a.cp-pill:hover { text-decoration: none; border-color: rgba(255, 255, 255, .45);
   .cp-hero-foot .page-byline time { order: 2; margin-left: auto; }
   .cp-hero-foot .page-byline > span:first-child { order: 3; flex: 1 1 100%; }
 }
+
+/* ---------- Quick highlights: layout follows the number of boxes (college profile sets data-count) ---------- */
+/* One box: a single horizontal row instead of a wide, mostly empty card. */
+.cp-glance-grid[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+.cp-glance-grid[data-count="1"] .cp-glance-item { grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 0 14px; padding: 14px 18px; }
+.cp-glance-grid[data-count="1"] .cp-glance-icon { grid-row: 1 / span 2; margin-bottom: 0; }
+.cp-glance-grid[data-count="1"] .cp-glance-item strong { grid-row: 1 / span 2; font-size: 28px; }
+.cp-glance-grid[data-count="1"] .cp-glance-item > span:not(.cp-glance-icon) { grid-column: 3; align-self: end; }
+.cp-glance-grid[data-count="1"] .cp-glance-item small { grid-column: 3; align-self: start; }
+@media (min-width: 761px) {
+  .cp-glance-grid[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cp-glance-grid[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cp-glance-grid[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  /* Phones: 2 boxes side by side, 4 boxes as 2 x 2; 3, 5 and 6 keep the three-column grid. */
+  .cp-glance-grid[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+  .cp-glance-grid[data-count="2"], .cp-glance-grid[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cp-glance-grid[data-count="1"] .cp-glance-item:last-child,
+  .cp-glance-grid[data-count="2"] .cp-glance-item:last-child,
+  .cp-glance-grid[data-count="4"] .cp-glance-item:last-child { grid-column: auto; }
+  .cp-glance-grid[data-count="2"] .cp-glance-item, .cp-glance-grid[data-count="4"] .cp-glance-item { padding: 10px 12px; }
+  .cp-glance-grid[data-count="1"] .cp-glance-item { grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; padding: 10px 14px; }
+  .cp-glance-grid[data-count="1"] .cp-glance-item strong { grid-column: 1; font-size: 22px; }
+  .cp-glance-grid[data-count="1"] .cp-glance-item > span:not(.cp-glance-icon),
+  .cp-glance-grid[data-count="1"] .cp-glance-item small { grid-column: 2; }
+}

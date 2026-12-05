@@ -20,7 +20,7 @@ import ReadableHtml from '../../../components/ReadableHtml';
 import AdSlot from '../../../components/ads/AdSlot';
 import { fixHeadingOrder, hasOwnHeadings, readableBlocks, splitLead } from '../../../lib/readable-html';
 import { getLinkResolver } from '../../../lib/internal-link-index';
-import { formatProgrammeDuration, isoProgrammeDuration } from '../../../lib/duration';
+import { durationMonths, formatProgrammeDuration, isoProgrammeDuration } from '../../../lib/duration';
 import { plainText, readableLines, PROGRAMME_HEADING_START, isShortText, withFullStop } from '../../../lib/readable-text';
 import { staticImageUrl } from '../../../lib/image';
 import { getCollegeVerification, VERIFICATION_POLICY_HREF, type CollegeVerification } from '../../../lib/college-verification';
@@ -666,15 +666,36 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
   const topAverage = placements.lines.filter((line) => line.average > 0).sort((a, b) => b.average - a.average || b.year - a.year)[0];
   const latestRankYear = rankings.rows[0]?.year || 0;
   const bestRank = rankings.rows.filter((row) => row.year === latestRankYear).sort((a, b) => a.rank - b.rank)[0];
-  const glance = [
-    { icon: BookOpen, value: String(profile.programmes.length), label: 'Active programmes', note: `${courseFamilies(profile).length} course groups` },
+  type GlanceItem = { icon: LucideIcon; value: string; label: string; note: string };
+  const glanceFamilies = courseFamilies(profile).map((family) => family.name).filter(Boolean);
+  const glanceMain = [
+    profile.programmes.length ? { icon: BookOpen, value: String(profile.programmes.length), label: profile.programmes.length === 1 ? 'Active programme' : 'Active programmes', note: glanceFamilies.length > 0 && glanceFamilies.length <= 2 ? glanceFamilies.join(', ') : plural(glanceFamilies.length, 'course group') } : null,
     fees.yearMin ? { icon: IndianRupee, value: money(fees.yearMin), label: 'Annual fees from', note: fees.yearMax > fees.yearMin ? `up to ${money(fees.yearMax)}` : 'per year of study' } : null,
     topPackage ? { icon: TrendingUp, value: packageValue(topPackage.value), label: 'Highest package', note: `Reported ${topPackage.year}` } : null,
     topAverage ? { icon: BriefcaseBusiness, value: packageValue(topAverage.average), label: 'Best average package', note: `${topAverage.course} (${topAverage.year})` } : null,
     bestRank ? { icon: Trophy, value: `#${bestRank.rank}`, label: `${bestRank.label}${bestRank.year ? ` ${bestRank.year}` : ''} rank`, note: bestRank.course || (bestRank.outOf ? `out of ${bestRank.outOf}` : 'Ranking record') } : null,
     rating && profile.reviewSummary.count ? { icon: Star, value: `${rating.toFixed(1)}/5`, label: 'Student rating', note: plural(profile.reviewSummary.count, 'rating') } : null,
     profile.exams.length ? { icon: GraduationCap, value: String(profile.exams.length), label: 'Entrance exams', note: profile.exams.slice(0, 3).map((exam) => exam.name).join(', ') } : null
-  ].filter((item): item is { icon: LucideIcon; value: string; label: string; note: string } => Boolean(item)).slice(0, 6);
+  ].filter((item): item is GlanceItem => Boolean(item)).slice(0, 6);
+  // Colleges with thin records (no fees, placements, rankings or exams) would show a single lonely
+  // box, so the strip is topped up to four with other recorded facts: seats, duration, founding year.
+  const seatCounts = profile.programmes.map((programme) => Number(programme.total_seats)).filter((seats) => Number.isFinite(seats) && seats > 0);
+  const totalSeats = seatCounts.reduce((sum, seats) => sum + seats, 0);
+  const durations = profile.programmes.map((programme) => durationMonths(programme.duration, programme.programme_name, programme.course_name)).filter((months): months is number => months !== null && months > 0);
+  const shortest = durations.length ? Math.min(...durations) : 0;
+  const longest = durations.length ? Math.max(...durations) : 0;
+  const inYears = (months: number) => months >= 12 && months % 6 === 0;
+  const durationValue = !shortest ? '' : shortest === longest
+    ? (inYears(shortest) ? `${shortest / 12} ${shortest === 12 ? 'year' : 'years'}` : `${shortest} months`)
+    : inYears(shortest) && inYears(longest) ? `${shortest / 12}–${longest / 12} years` : `${shortest}–${longest} months`;
+  const foundedYear = Number(profile.institute.establishmentYear) || 0;
+  const collegeAge = foundedYear ? currentYear - foundedYear : 0;
+  const glanceExtra = [
+    totalSeats ? { icon: Users, value: new Intl.NumberFormat('en-IN').format(totalSeats), label: 'Seats on record', note: `across ${plural(seatCounts.length, 'programme')}` } : null,
+    durationValue ? { icon: Clock, value: durationValue, label: 'Course duration', note: shortest === longest ? 'Recorded programme length' : 'Shortest to longest programme' } : null,
+    foundedYear ? { icon: CalendarDays, value: String(foundedYear), label: 'Established', note: collegeAge > 0 && collegeAge < 400 ? `${plural(collegeAge, 'year')} of operation` : 'Year of establishment' } : null
+  ].filter((item): item is GlanceItem => Boolean(item));
+  const glance = [...glanceMain, ...glanceExtra.slice(0, Math.max(0, 4 - glanceMain.length))];
   // Hero lead: built only from this college's own records (never a generic sentence).
   const heroType = ['private', 'public'].includes(String(profile.institute.instituteType || '').toLowerCase()) ? String(profile.institute.instituteType).toLowerCase() : '';
   const heroKind = `${heroType ? `${heroType} ` : ''}${profile.institute.isUniversity ? 'university' : 'institution'}`;
@@ -836,7 +857,7 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
 
     {glance.length > 0 && <section className="cp-glance" aria-labelledby="college-highlights-heading">
       <h2 id="college-highlights-heading" className="cp-sr-only">Quick highlights</h2>
-      <div className="cp-glance-grid">{glance.map((item) => <div className="cp-glance-item" key={item.label}>
+      <div className="cp-glance-grid" data-count={glance.length}>{glance.map((item) => <div className="cp-glance-item" key={item.label}>
         <span className="cp-glance-icon"><item.icon size={18} aria-hidden="true" /></span>
         <strong>{item.value}</strong>
         <span>{item.label}</span>
