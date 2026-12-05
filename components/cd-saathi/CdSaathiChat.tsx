@@ -295,9 +295,9 @@ function saveHistory(chatSessionId: number | null, messages: ChatMessage[]) {
   }
 }
 
-/** No proactive nudge on article pages (/articles and /articles/*); the Saathi button itself stays. */
-function nudgeSuppressedOn(pathname: string) {
-  return /^\/articles(\/|$)/.test(pathname);
+/** Proactive "Need a quick college shortlist?" popup is disabled everywhere; the Saathi button itself stays. */
+function nudgeSuppressedOn(_pathname: string) {
+  return true;
 }
 
 function nudgeDelayMs(pathname: string) {

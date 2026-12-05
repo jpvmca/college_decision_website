@@ -42,9 +42,9 @@ function nudgeDelayMs(pathname: string) {
   return 18000;
 }
 
-/** No proactive nudge on article pages (/articles and /articles/*); the Saathi button itself stays. */
-function nudgeSuppressedOn(pathname: string) {
-  return /^\/articles(\/|$)/.test(pathname);
+/** Proactive "Need a quick college shortlist?" popup is disabled everywhere; the Saathi button itself stays. */
+function nudgeSuppressedOn(_pathname: string) {
+  return true;
 }
 
 function hiddenOn(pathname: string) {
