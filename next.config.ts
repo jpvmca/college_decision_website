@@ -386,6 +386,11 @@ const nextConfig: NextConfig = {
       { source: '/exams/comedk/:path*', destination: '/exams/comedk-uget/:path*', statusCode: 301 },
       { source: '/exams/comedk-uget-3/:path*', destination: '/exams/comedk-uget/:path*', statusCode: 301 },
       { source: '/exams/comedk-uget-4/:path*', destination: '/exams/comedk-uget/:path*', statusCode: 301 },
+      // LSAT—India (slug lsat) is no longer offered. Official lsatindia.in notice (Wayback 15 Nov 2024): LSAC will no longer offer the exam. 301 to live /exams/clat.
+      { source: '/exams/lsat', destination: '/exams/clat', statusCode: 301 },
+      { source: '/exams/lsat/:path*', destination: '/exams/clat', statusCode: 301 },
+      { source: '/exam/lsat', destination: '/exams/clat', statusCode: 301 },
+      { source: '/exam/lsat/:path*', destination: '/exams/clat', statusCode: 301 },
       { source: '/courses/btech', destination: '/courses/engineering', permanent: true },
       // course 160 (d-pharm) had no programmes and duplicated D.Pharma; consolidated 2026-11-05
       { source: '/courses/d-pharm', destination: '/courses/d-pharma-course', permanent: true },
@@ -532,6 +537,18 @@ const nextConfig: NextConfig = {
       {
         source: '/engineering-colleges-accepting-100000-rank-in-ts-eapcet',
         destination: '/exams/ts-eapcet/cutoff',
+        statusCode: 301
+      },
+      // /compare-colleges had no page (404). The compare tool lives at /compare-colleges-2026.
+      {
+        source: '/compare-colleges',
+        destination: '/compare-colleges-2026',
+        statusCode: 301
+      },
+      // /colleges/compare is the backend compare API path, not a profile; send visitors to the compare tool.
+      {
+        source: '/colleges/compare',
+        destination: '/compare-colleges-2026',
         statusCode: 301
       }
     ];

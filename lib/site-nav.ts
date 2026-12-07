@@ -560,10 +560,6 @@ export const NAV_STREAMS: NavStream[] = [
         "cutoff": "/exams/ailet/cutoff"
       },
       {
-        "href": "/exams/lsat",
-        "label": "LSAT"
-      },
-      {
         "href": "/exams/mh-cet-law",
         "label": "MH CET Law"
       },
