@@ -11,7 +11,7 @@ import { ArrowLeftRight, ArrowUpRight, BadgeCheck, BookOpen, BriefcaseBusiness, 
 import ProfileSectionNav from '../../../components/ProfileSectionNav';
 import RelatedArticles from '../../../components/RelatedArticles';
 import { getLinkedArticles } from '../../../lib/linked-articles';
-import { api, imageUrl, instituteLogoUrl, isNotFoundError, PROFILE_REVALIDATE_SECONDS } from '../../../lib/api';
+import { api, ApiError, imageUrl, instituteLogoUrl, isNotFoundError, PROFILE_REVALIDATE_SECONDS } from '../../../lib/api';
 import { OFFICIAL_WEBSITE_REL, toAbsoluteExternalUrl } from '../../../lib/external-url';
 import { getLinkableEntities, findPublishedHref, findPublishedHrefByName } from '../../../lib/linkable-entities';
 import { CollegeCutoffs, type CollegeCutoffResponse } from '../../../components/Cutoffs';
@@ -128,14 +128,19 @@ const getCollegeCutoffs = cache(async (slug: string) => {
   }
 });
 
+// Backend routes that share the /colleges/:x path with a profile slug (GET /colleges/compare is the compare API and
+// answers 400 without ids). Such a path is not a profile: it must be a clean 404, never a 500.
+const NON_PROFILE_SLUGS = new Set(['compare']);
+
 const getCollege = cache(async (slug: string) => {
+  if (NON_PROFILE_SLUGS.has(slug.trim().toLowerCase())) return null;
   try {
     const response = await api<{ data: CollegeProfile }>(`/colleges/${encodeURIComponent(slug)}`, profileFetch(slug));
     return response.data;
   } catch (error) {
     // Only a real backend 404 becomes a (cacheable) 404 page. A backend failure throws, so ISR keeps serving
     // the last good copy instead of caching a 404 for a live college.
-    if (isNotFoundError(error)) return null;
+    if (isNotFoundError(error) || (error instanceof ApiError && error.status === 400)) return null;
     throw error;
   }
 });
