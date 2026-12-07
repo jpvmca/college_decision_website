@@ -801,6 +801,8 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
     <div><strong>{plainText(member.name)}</strong>{member.position ? <span>{plainText(member.position)}</span> : null}{member.education ? <small>{plainText(member.education)}</small> : null}</div>
   </div>;
 
+  // Tick next to the name only for a profile claimed and verified by the college (not team-only "Verified", not while re-verification is due).
+  const verifiedByCollege = Boolean(verification.verified && verification.claimed !== false && !verification.verificationDue);
   // Thin profile (no About and no programmes): never show ads.
   const adThin = !String(profile.about || '').trim() && profile.programmes.length === 0;
   return <main className="section college-profile-page cp-page cp-college"><div className="wrap">
@@ -813,10 +815,17 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
         <div className="cp-hero-logo"><img src={profile.institute.logo ? imageUrl(profile.institute.logo, 192, { quality: 85 }) : staticImageUrl('/logo.svg')} alt={profile.institute.logo ? `${name} college logo` : 'College Decision logo'} width="112" height="112" /></div>
         <div className="cp-hero-copy">
           <p className="cp-eyebrow">College profile · {currentYear}</p>
-          <h1>{name}{city && !name.trim().toLowerCase().endsWith(city.trim().toLowerCase()) ? `, ${city}` : ''}</h1>
+          <h1>{name}{city && !name.trim().toLowerCase().endsWith(city.trim().toLowerCase()) ? `, ${city}` : ''}{verifiedByCollege ? <span className="cp-verified-tick" role="img" aria-label="Verified by college" title="Verified by college"><BadgeCheck size={26} aria-hidden="true" /></span> : null}</h1>
           <div className="cp-hero-meta">
             <span><MapPin size={14} aria-hidden="true" /> {location || 'India'}</span>
             <span><Landmark size={14} aria-hidden="true" /> <span className="cp-capitalize">{profile.institute.instituteType || 'College'}</span>{profile.institute.isUniversity ? ' · University' : ''}</span>
+            {verification.verified
+              ? verification.verificationDue
+                ? <Link prefetch={false} className="cp-pill is-claim-verified is-verification-due" href={VERIFICATION_POLICY_HREF} title="Claimed by the college; its yearly re-verification is due"><ShieldCheck size={15} aria-hidden="true" /> Verified by college · Verification due</Link>
+                : verification.claimed === false
+                  ? <Link prefetch={false} className="cp-pill is-claim-verified" href={VERIFICATION_POLICY_HREF} title="Profile verified by the CollegeDecision team"><ShieldCheck size={15} aria-hidden="true" /> Verified</Link>
+                  : <Link prefetch={false} className="cp-pill is-claim-verified" href={VERIFICATION_POLICY_HREF} title="Profile claimed and verified by the college"><ShieldCheck size={15} aria-hidden="true" /> Verified by college</Link>
+              : null}
             {profile.institute.establishmentYear ? <span><CalendarDays size={14} aria-hidden="true" /> Est. {profile.institute.establishmentYear}</span> : null}
           </div>
         </div>
@@ -830,27 +839,19 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
           return <span key={exam.id}>{index ? ', ' : ''}{href ? <Link prefetch={false} href={href}>{exam.name}</Link> : exam.name}</span>;
         })}{profile.exams.length > heroExams.length ? ` and ${profile.exams.length - heroExams.length} more` : ''}.</> : null}
       </p>
-      {(rating && profile.reviewSummary.count > 0) || verification.verified || bestRank ? <div className="cp-hero-badges">
+      {(rating && profile.reviewSummary.count > 0) || bestRank ? <div className="cp-hero-badges">
         {rating && profile.reviewSummary.count > 0 ? <span className="cp-pill is-rating"><Stars value={rating} /><strong>{rating.toFixed(1)}/5</strong> from {profile.reviewSummary.count} student ratings</span> : null}
-        {verification.verified
-          ? verification.verificationDue
-            ? <Link prefetch={false} className="cp-pill is-claim-verified is-verification-due" href={VERIFICATION_POLICY_HREF} title="Claimed by the college; its yearly re-verification is due"><ShieldCheck size={15} aria-hidden="true" /> Verified by college · Verification due</Link>
-            : verification.claimed === false
-              ? <Link prefetch={false} className="cp-pill is-claim-verified" href={VERIFICATION_POLICY_HREF} title="Profile verified by the CollegeDecision team"><ShieldCheck size={15} aria-hidden="true" /> Verified</Link>
-              : <Link prefetch={false} className="cp-pill is-claim-verified" href={VERIFICATION_POLICY_HREF} title="Profile claimed and verified by the college"><ShieldCheck size={15} aria-hidden="true" /> Verified by college</Link>
-          : null}
         {bestRank ? <span className="cp-pill is-rank"><Trophy size={14} aria-hidden="true" /> {bestRank.label}{bestRank.year ? ` ${bestRank.year}` : ''} <strong>#{bestRank.rank}</strong>{bestRank.course ? ` · ${bestRank.course}` : ''}</span> : null}
       </div> : null}
       <div className="cp-hero-actions">
         <CollegeApply collegeSlug={slug} collegeName={name} courses={applyCourses} label={`Apply to ${name.length > 28 ? 'this college' : name}`} />
-        {profile.brochure?.available ? <BrochureDownload collegeSlug={slug} collegeName={name} courses={applyCourses} sizeBytes={profile.brochure.sizeBytes} /> : null}
+        {profile.brochure?.available ? <BrochureDownload collegeSlug={slug} collegeName={name} courses={applyCourses} /> : null}
         <Link prefetch={false} className="button cp-btn-ghost" href="#courses">Explore courses</Link>
         <Link prefetch={false} className="button cp-btn-ghost" href="/compare-colleges-2026"><ArrowLeftRight size={15} aria-hidden="true" /> Compare colleges</Link>
         {officialWebsite && <a className="button cp-btn-ghost" href={officialWebsite} target="_blank" rel={OFFICIAL_WEBSITE_REL}><Globe2 size={15} aria-hidden="true" /> Official website</a>}
         {cutoffs?.data?.length ? <Link prefetch={false} className="button cp-btn-ghost" href={`/colleges/${slug}/cutoff`}><Target size={15} aria-hidden="true" /> View cutoff</Link> : null}
       </div>
       <div className="cp-hero-foot">
-        <span className="cp-hero-trust"><BadgeCheck size={14} aria-hidden="true" /> Evidence-backed profile</span>
         <LastUpdatedByline updatedAt={profile.updatedAt} />
       </div>
     </header>

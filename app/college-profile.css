@@ -543,7 +543,6 @@ a.cp-pill:hover { text-decoration: none; border-color: rgba(255, 255, 255, .45);
 /* Brochure download button (hero actions) */
 .brochure-download { display: inline-flex; flex-direction: column; gap: 4px; }
 .brochure-btn { display: inline-flex; align-items: center; gap: 6px; }
-.brochure-btn .brochure-size { font-size: 11px; font-weight: 600; opacity: .7; margin-left: 2px; }
 .brochure-error { font-size: 12px; color: #b91c1c; font-style: normal; }
 
 /* Gallery section + lightbox */
@@ -718,6 +717,7 @@ a.cp-pill:hover { text-decoration: none; border-color: rgba(255, 255, 255, .45);
 .cp-hero--college .cp-eyebrow { margin-bottom: 6px; }
 .cp-hero--college h1 { margin-bottom: 12px; font-size: clamp(26px, 2.7vw, 36px); line-height: 1.16; letter-spacing: -.02em; text-wrap: balance; }
 .cp-hero--college .cp-hero-meta { gap: 8px; }
+.cp-hero--college .cp-hero-meta > a.cp-pill { padding: 5px 11px; font-size: 13px; font-weight: 700; line-height: inherit; }
 .cp-hero--college .cp-hero-meta > span { padding: 5px 11px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; background: rgba(255, 255, 255, .08); color: #e6eefa; font-size: 13px; font-weight: 600; }
 .cp-hero--college .cp-hero-lead { max-width: none; margin-top: 20px; font-size: 15.5px; line-height: 1.65; }
 .cp-hero--college .cp-hero-lead strong { color: #fff; font-weight: 700; }
@@ -726,6 +726,8 @@ a.cp-pill:hover { text-decoration: none; border-color: rgba(255, 255, 255, .45);
 .cp-hero-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 20px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .13); color: #b7c9de; font-size: 12.5px; line-height: 1.45; }
 .cp-hero-foot .page-byline { margin: 0; color: inherit; font-size: inherit; }
 .cp-hero-trust { display: inline-flex; align-items: center; gap: 5px; color: #99f6e4; font-weight: 700; }
+.cp-verified-tick { display: inline-flex; vertical-align: middle; margin-left: 10px; color: #4ade80; line-height: 1; }
+.cp-verified-tick svg { width: .7em; height: .7em; min-width: 20px; min-height: 20px; }
 @media (max-width: 760px) {
   .cp-hero--college { padding: 16px 14px 48px; }
   /* Logo beside the name; the fact chips run full width under both so they fit on one line. */
@@ -737,6 +739,7 @@ a.cp-pill:hover { text-decoration: none; border-color: rgba(255, 255, 255, .45);
   .cp-hero--college .cp-hero-meta { grid-column: 1 / -1; }
   .cp-hero--college .cp-hero-meta { gap: 5px; margin-top: 12px; }
   .cp-hero--college .cp-hero-meta > span { gap: 4px; padding: 3px 7px; font-size: 11.5px; }
+  .cp-hero--college .cp-hero-meta > a.cp-pill { gap: 4px; padding: 3px 7px; font-size: 11.5px; }
   .cp-hero--college .cp-hero-meta svg { width: 12px; height: 12px; }
   .cp-hero--college .cp-hero-lead { margin-top: 10px; font-size: 13.5px; line-height: 1.55; }
   .cp-hero--college .cp-hero-badges { margin-top: 10px; }

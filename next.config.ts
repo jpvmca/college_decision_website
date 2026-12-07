@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
   // CD_NEXT_CACHE_MAX_MB, default 1024). Without it crawlers filled the prod disk (1 Dec 2026).
   cacheHandler: path.join(process.cwd(), 'cache-handler.cjs'),
   poweredByHeader: false,
+  // Dev only: Next 16 blocks client chunks requested from an origin it does not list, so a page opened on
+  // http://127.0.0.1:3001 never hydrated (tabs, buttons dead). Has no effect on production builds.
+  allowedDevOrigins: ['127.0.0.1', 'localhost'],
   reactStrictMode: true,
   images: {
     // Upload images are served from S3 (NEXT_PUBLIC_IMAGE_BASE_URL); keep the API origin for the /uploads fallback.

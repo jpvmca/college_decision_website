@@ -5,7 +5,9 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 export type CampusGalleryImage = { src: string; thumb: string; alt: string; featured: boolean; category: string | null; categoryLabel: string | null };
 
-/** Public profile photo gallery: type tabs (only when photos have 2+ types) and "show all" after 8 photos. */
+const INITIAL_PHOTOS = 5;
+
+/** Public profile photo gallery: type tabs (only when photos have 2+ types) and "show all" after 5 photos. */
 export default function CampusGallery({ name, images }: { name: string; images: CampusGalleryImage[] }) {
   const [tab, setTab] = useState('all');
   const [expanded, setExpanded] = useState(false);
@@ -15,7 +17,7 @@ export default function CampusGallery({ name, images }: { name: string; images: 
     return [...map.entries()];
   }, [images]);
   const filtered = tab === 'all' ? images : images.filter((image) => image.category === tab);
-  const shown = expanded ? filtered : filtered.slice(0, 8);
+  const shown = expanded ? filtered : filtered.slice(0, INITIAL_PHOTOS);
   const [open, setOpen] = useState<number | null>(null);
   const close = useCallback(() => setOpen(null), []);
   const step = useCallback((d: number) => setOpen((i) => (i == null ? i : (i + d + filtered.length) % filtered.length)), [filtered.length]);
@@ -44,7 +46,7 @@ export default function CampusGallery({ name, images }: { name: string; images: 
         </li>
       ))}
     </ul>
-    {filtered.length > 8 ? <button type="button" className="cp-gallery-more" onClick={() => setExpanded((v) => !v)}>{expanded ? 'Show fewer photos' : `Show all ${filtered.length} photos`}</button> : null}
+    {filtered.length > INITIAL_PHOTOS ? <button type="button" className="cp-gallery-more" onClick={() => setExpanded((v) => !v)}>{expanded ? 'Show fewer photos' : `Show all ${filtered.length} photos`}</button> : null}
     {current ? <div className="cp-lightbox" role="dialog" aria-modal="true" aria-label={current.alt} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <button type="button" className="cp-lightbox-close" onClick={close} aria-label="Close"><X size={22} aria-hidden="true" /></button>
       {filtered.length > 1 ? <button type="button" className="cp-lightbox-nav is-prev" onClick={() => step(-1)} aria-label="Previous photo"><ChevronLeft size={26} aria-hidden="true" /></button> : null}
