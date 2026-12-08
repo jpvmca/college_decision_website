@@ -338,6 +338,14 @@ function text(value: unknown, fallback = 'Not listed') {
   return plainText(value, fallback);
 }
 
+/** "4 years with honours" in a programme description: the optional longer honours route (duration is stored as one number). */
+function honoursOption(description: unknown): number | null {
+  const match = String(description || '').match(/\b(\d|three|four|five)[- ]years? with honou?rs\b/i);
+  if (!match) return null;
+  const words: Record<string, number> = { three: 3, four: 4, five: 5 };
+  return words[match[1].toLowerCase()] || Number(match[1]) || null;
+}
+
 /** Eligibility row for a course group: prefer a regular programme over a lateral-entry one. */
 function groupEligibilitySource<T extends { eligibility?: string | null; programme_name?: string | null }>(programmes: T[]) {
   const withText = programmes.filter((item) => text(item.eligibility, ''));
@@ -922,6 +930,7 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
             if (own) shownEligibility.add(ownKey);
             const long = own ? !isShortText(readableLines(own)) : false;
             const duration = formatProgrammeDuration(programme.duration, programme.programme_name, programme.course_name);
+            const honoursYears = honoursOption(programme.description);
             const courseHref = findPublishedHrefByName(linkableEntities, 'course', programme.course_name);
             const showCourseLink = Boolean(courseHref && !linkedCourseHrefs.has(courseHref));
             if (courseHref && showCourseLink) linkedCourseHrefs.add(courseHref);
@@ -933,6 +942,7 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
               </div>
               {(duration || showCourseLink) && <div className="cp-programme-meta">
                 {duration ? <span className="cp-chip"><Clock size={13} aria-hidden="true" /> {duration}</span> : null}
+                {duration && honoursYears ? <span className="cp-chip"><Clock size={13} aria-hidden="true" /> {honoursYears} years with Honours</span> : null}
                 {showCourseLink && courseHref ? <Link prefetch={false} className="cp-programme-link" href={courseHref}>{text(programme.course_name)} profile <ArrowUpRight size={13} aria-hidden="true" /></Link> : null}
               </div>}
             </div>;

@@ -24,7 +24,8 @@ type Featured = { kind: 'id'; id: number } | { kind: 'new'; path: string } | nul
 
 const FALLBACK_CATEGORIES: GalleryCategory[] = [
   { value: 'campus', label: 'Campus' }, { value: 'building', label: 'Building' }, { value: 'classroom', label: 'Classroom' }, { value: 'lab', label: 'Lab' },
-  { value: 'library', label: 'Library' }, { value: 'computer_lab', label: 'Computer Lab' }, { value: 'hostel_boys', label: 'Hostel (Boys)' },
+  { value: 'library', label: 'Library' }, { value: 'computer_lab', label: 'Computer Lab' }, { value: 'media_studio', label: 'Media Studio' }, { value: 'media_lab', label: 'Media Lab' }, { value: 'radio_station', label: 'Radio Station' },
+  { value: 'hostel_boys', label: 'Hostel (Boys)' },
   { value: 'hostel_girls', label: 'Hostel (Girls)' }, { value: 'hostel_room', label: 'Hostel Room' }, { value: 'cafeteria', label: 'Cafeteria / Food Court' },
   { value: 'auditorium', label: 'Auditorium' }, { value: 'sports', label: 'Sports' }, { value: 'events', label: 'Events' },
   { value: 'campus_life', label: 'Students / Campus Life' }, { value: 'placements', label: 'Placements' }, { value: 'awards', label: 'Awards / Rankings' },
