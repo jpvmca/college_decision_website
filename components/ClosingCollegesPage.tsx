@@ -11,6 +11,7 @@ import {
   CLOSING_PARAMS, facetForClosing, fmtRank, getClosingCombos, getClosingFinder, parseRankSegment, rankHref,
   type ClosingCollege, type ClosingCombo, type ClosingKind, type ClosingResult
 } from '../lib/closing';
+import { ogDefaultImage } from '../lib/og';
 
 type Query = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || '';
@@ -72,7 +73,7 @@ export async function closingMetadata(segment: string, query: Query, kind: Closi
   const description = `${n} ${r.facet.label.toLowerCase()} college${n === 1 ? '' : 's'} had a ${r.combo.year} final-round closing ${kind} ${kind === 'rank' ? `of ${fmtRank(r.level)} or higher` : `of ${r.level} or lower`} in ${r.combo.exam_name} (General, gender-neutral, ${quotaText(r.combo)} quota). See branch-wise closing ${kind}s and check your own ${kind}.`;
   const path = hrefFor(r.combo, r.facet.key, r.level);
   return { title, description, alternates: { canonical: path }, robots: hasQuery(query) ? { index: false, follow: true } : { index: true, follow: true },
-    openGraph: { type: 'website', title, description, url: `${siteUrl()}${path}`, siteName: 'College Decision' }, twitter: { card: 'summary', title, description } };
+    openGraph: { type: 'website', title, description, url: `${siteUrl()}${path}`, siteName: 'College Decision', images: [ogDefaultImage()] }, twitter: { card: 'summary_large_image', title, description, images: [ogDefaultImage().url] } };
 }
 
 function fmtVal(kind: ClosingKind, v: number) { return kind === 'rank' ? fmtRank(v) : String(v); }

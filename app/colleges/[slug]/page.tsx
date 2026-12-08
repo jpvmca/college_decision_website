@@ -29,6 +29,7 @@ import LastUpdatedByline from '../../../components/LastUpdatedByline';
 import { jsonLdAuthor } from '../../../lib/page-byline';
 import { shortSeoTitle } from '../../../lib/seo-title';
 import { feeIncludesHostel } from '../../../lib/fee-includes-hostel';
+import { ogCollegeImage } from '../../../lib/og';
 
 type CollegeProfile = {
   institute: {
@@ -594,8 +595,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     keywords: seoKeywords(profile, city, state),
     alternates: { canonical: `/colleges/${slug}` },
     robots: { index: true, follow: true },
-    openGraph: { type: 'website', title, description, url: `${siteUrl}/colleges/${slug}`, siteName: 'College Decision', images: [{ url: imageUrl, width: 1200, height: 630, alt: `${name} logo` }] },
-    twitter: { card: 'summary_large_image', title, description, images: [imageUrl] },
+    openGraph: { type: 'website', title, description, url: `${siteUrl}/colleges/${slug}`, siteName: 'College Decision', images: [ogCollegeImage(slug, name)] },
+    twitter: { card: 'summary_large_image', title, description, images: [ogCollegeImage(slug, name).url] },
     other: { 'og:site_name': 'College Decision' }
   };
 }

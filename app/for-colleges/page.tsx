@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BadgeCheck, Building2, ClipboardCheck, FileCheck2, MailCheck, ShieldCheck } from 'lucide-react';
 import { CLAIM_HREF, VERIFICATION_POLICY_HREF } from '../../lib/college-verification';
 import { fitSeoTitle } from '../../lib/seo-title';
+import { ogDefaultImage } from '../../lib/og';
 
 const title = 'For colleges: claim and verify your college profile';
 const description = 'Colleges and universities listed on CollegeDecision.in can claim their profile, verify it and request updates to courses, fees, admissions and contact details. Every change is reviewed before publishing.';
@@ -12,8 +13,8 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: '/for-colleges' },
   robots: { index: true, follow: true },
-  openGraph: { title, description, url: '/for-colleges' },
-  twitter: { card: 'summary_large_image', title, description }
+  openGraph: { images: [ogDefaultImage()], title, description, url: '/for-colleges' },
+  twitter: { card: 'summary_large_image', title, description, images: [ogDefaultImage().url] }
 };
 
 const steps = [

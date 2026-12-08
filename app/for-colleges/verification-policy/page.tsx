@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ShieldCheck } from 'lucide-react';
 import { CLAIM_HREF, FOR_COLLEGES_HREF } from '../../../lib/college-verification';
+import { ogDefaultImage } from '../../../lib/og';
 
 const title = 'College profile verification policy';
 const description = 'How CollegeDecision.in verifies college profile claims, what documents we ask for, how college-submitted updates are reviewed and how verification can be removed.';
@@ -11,8 +12,8 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: '/for-colleges/verification-policy' },
   robots: { index: true, follow: true },
-  openGraph: { title, description, url: '/for-colleges/verification-policy' },
-  twitter: { card: 'summary_large_image', title, description }
+  openGraph: { images: [ogDefaultImage()], title, description, url: '/for-colleges/verification-policy' },
+  twitter: { card: 'summary_large_image', title, description, images: [ogDefaultImage().url] }
 };
 
 export default function VerificationPolicyPage() {

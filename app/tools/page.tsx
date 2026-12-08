@@ -5,6 +5,7 @@ import JsonLd from '../../components/JsonLd';
 import ToolImage from '../../components/tools/ToolImage';
 import { getTools, type ToolSummary } from '../../lib/tools/api';
 import { breadcrumbJsonLd, collectionPageJsonLd, faqJsonLd, itemListJsonLd, siteBaseUrl } from '../../lib/structured-data';
+import { ogDefaultImage } from '../../lib/og';
 
 // Must be a literal: Next.js reads segment config statically. Keep equal to TOOLS_REVALIDATE_SECONDS (lib/tools/api.ts).
 export const revalidate = 900;
@@ -80,8 +81,8 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: `${siteBaseUrl()}/tools` },
     // An empty hub ("coming soon") must not be indexed.
     robots: hasTools ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { type: 'website', title: seo.title, description: seo.description, url: `${siteBaseUrl()}/tools` },
-    twitter: { card: 'summary', title: seo.title, description: seo.description }
+    openGraph: { type: 'website', title: seo.title, description: seo.description, url: `${siteBaseUrl()}/tools`, images: [ogDefaultImage()] },
+    twitter: { card: 'summary_large_image', title: seo.title, description: seo.description, images: [ogDefaultImage().url] }
   };
 }
 

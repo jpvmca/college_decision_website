@@ -3,6 +3,7 @@ import { mediaUrl } from '../api';
 import { breadcrumbJsonLd, faqJsonLd, siteBaseUrl, webApplicationJsonLd } from '../structured-data';
 import { toolEngine } from './registry';
 import type { ToolData } from './api';
+import { ogDefaultImage } from '../og';
 
 const abs = (path: string) => `${siteBaseUrl()}${path}`;
 
@@ -38,9 +39,9 @@ export function toolMetadata(tool: ToolData): Metadata {
     robots: { index: tool.seo.robotsIndex, follow: tool.seo.robotsFollow },
     openGraph: {
       type: 'website', title: ogTitle, description: ogDescription, url: toolCanonical(tool),
-      ...(ogImage ? { images: [{ url: ogImage }] } : {})
+      images: [ogImage ? { url: ogImage } : ogDefaultImage()]
     },
-    twitter: { card: ogImage ? 'summary_large_image' : 'summary', title: ogTitle, description: ogDescription, ...(ogImage ? { images: [ogImage] } : {}) }
+    twitter: { card: 'summary_large_image', title: ogTitle, description: ogDescription, images: [ogImage || ogDefaultImage().url] }
   };
 }
 

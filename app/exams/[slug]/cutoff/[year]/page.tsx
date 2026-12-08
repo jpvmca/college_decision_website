@@ -3,6 +3,7 @@ import { examFinderProps } from '../../../../../components/PercentileCollegesPag
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import ExamCutoffPage, { examCutoffDescription, examCutoffMetaTitle, isMultiYear } from '../../../../../components/ExamCutoffPage';
 import { examYearOf, getExamCutoffSummary, getExamYearCutoffs, siteUrl } from '../../../../../lib/cutoffs';
+import { ogDefaultImage } from '../../../../../lib/og';
 
 export const revalidate = 900;
 
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!r) return { title: 'Cutoff not found', robots: { index: false, follow: false } };
   const { absolute: title } = examCutoffMetaTitle(r.s, r.year);
   const description = examCutoffDescription(r.s, r.year);
-  return { title: { absolute: title }, description, alternates: { canonical: `/exams/${slug}/cutoff/${r.urlYear}` }, robots: { index: true, follow: true }, openGraph: { type: 'website', title, description, url: `${siteUrl()}/exams/${slug}/cutoff/${r.urlYear}`, siteName: 'College Decision' }, twitter: { card: 'summary', title, description } };
+  return { title: { absolute: title }, description, alternates: { canonical: `/exams/${slug}/cutoff/${r.urlYear}` }, robots: { index: true, follow: true }, openGraph: { type: 'website', title, description, url: `${siteUrl()}/exams/${slug}/cutoff/${r.urlYear}`, siteName: 'College Decision', images: [ogDefaultImage()] }, twitter: { card: 'summary_large_image', title, description, images: [ogDefaultImage().url] } };
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string; year: string }> }) {

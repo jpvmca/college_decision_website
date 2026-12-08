@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BadgeCheck } from 'lucide-react';
+import { ogDefaultImage } from '../../lib/og';
 
 export const metadata: Metadata = {
   title: 'About CollegeDecision.in',
@@ -9,10 +10,12 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'About CollegeDecision.in',
     description: 'Learn how CollegeDecision.in helps students compare college fees, courses, eligibility, admission routes and outcomes.',
-    url: '/about'
+    url: '/about',
+    images: [ogDefaultImage()]
   },
   twitter: {
     card: 'summary_large_image',
+    images: [ogDefaultImage().url],
     title: 'About CollegeDecision.in',
     description: 'Learn how CollegeDecision.in helps students compare college fees, courses, eligibility, admission routes and outcomes.'
   }

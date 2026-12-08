@@ -12,6 +12,7 @@ import {
   CATEGORY_OPTIONS, FINDER_PARAMS, PERCENTILE_LEVELS, facetForCombo, getFinder, getPercentileCombos, parsePercentileSegment, percentileHref,
   type FinderCollege, type FinderResult, type PercentileCombo, type Requirement
 } from '../lib/percentile';
+import { ogDefaultImage } from '../lib/og';
 
 type Query = Record<string, string | string[] | undefined>;
 const NA = 'Not available';
@@ -61,7 +62,7 @@ export async function percentileMetadata(segment: string, query: Query): Promise
   return {
     title, description, alternates: { canonical: path },
     robots: hasQuery(query) ? { index: false, follow: true } : { index: true, follow: true },
-    openGraph: { type: 'website', title, description, url: `${siteUrl()}${path}`, siteName: 'College Decision' }, twitter: { card: 'summary', title, description }
+    openGraph: { type: 'website', title, description, url: `${siteUrl()}${path}`, siteName: 'College Decision', images: [ogDefaultImage()] }, twitter: { card: 'summary_large_image', title, description, images: [ogDefaultImage().url] }
   };
 }
 

@@ -6,6 +6,7 @@ import AdSlot from '../../components/ads/AdSlot';
 import { api, imageUrl } from '../../lib/api';
 import HeroPhoto from '../../components/HeroPhoto';
 import HeroStats from '../../components/HeroStats';
+import { ogDefaultImage } from '../../lib/og';
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3001').replace(/\/+$/, '');
 const comparisonImage = '/college-comparison-hero.webp';
@@ -35,8 +36,9 @@ export const metadata: Metadata = {
     title: 'Compare Colleges in India 2026: Fees, Placements & Admission',
     description: 'Build a clearer 2026 college shortlist by comparing fees, courses, placements, rankings and admission information.',
     url: `${siteUrl}/compare-colleges-2026`,
-    images: [{ url: `${siteUrl}/logo.svg`, width: 188, height: 38, alt: 'College Decision' }]
-  }
+    images: [ogDefaultImage()]
+  },
+  twitter: { card: 'summary_large_image', title: 'Compare Colleges in India 2026: Fees, Placements & Admission', description: 'Build a clearer 2026 college shortlist by comparing fees, courses, placements, rankings and admission information.', images: [ogDefaultImage().url] }
 };
 
 const applicationSchema = {

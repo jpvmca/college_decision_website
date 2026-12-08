@@ -20,6 +20,7 @@ import {
 import LastUpdatedByline from '../../../../components/LastUpdatedByline';
 import MobileClamp from '../../../../components/MobileClamp';
 import { jsonLdAuthor } from '../../../../lib/page-byline';
+import { ogCollegeImage } from '../../../../lib/og';
 
 export const revalidate = 900;
 
@@ -82,8 +83,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description,
     alternates: { canonical: `/colleges/${slug}/cutoff` },
     robots: { index: true, follow: true },
-    openGraph: { type: 'website', title, description, url, siteName: 'College Decision', ...(logo ? { images: [{ url: logo, alt: `${name} logo` }] } : {}) },
-    twitter: { card: 'summary', title, description }
+    openGraph: { type: 'website', title, description, url, siteName: 'College Decision', images: [ogCollegeImage(slug, name)] },
+    twitter: { card: 'summary_large_image', title, description, images: [ogCollegeImage(slug, name).url] }
   };
 }
 

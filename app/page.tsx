@@ -12,6 +12,7 @@ import { ArrowLeftRight, ArrowRight, BadgeCheck, BookOpen, Building2, CalendarDa
 import HeroPhoto from '../components/HeroPhoto';
 import HeroStats from '../components/HeroStats';
 import { displayNirfLabel } from '../lib/nirf-rank';
+import { ogDefaultImage } from '../lib/og';
 
 type CourseSummary = { id: number; name: string; slug?: string; image_url?: string | null; published_slug?: string | null; institute_count: number; programme_count: number; review_count: number | string | null; average_rating: number | string | null };
 type ExamSummary = { id: number; name: string; published_slug?: string | null; course_name: string | null; institute_count: number; programme_count: number; review_count: number | string | null; average_rating: number | string | null; logo?: string | null };
@@ -50,8 +51,8 @@ export const metadata: Metadata = {
   title: { absolute: homeTitle },
   description: homeDescription,
   alternates: { canonical: '/' },
-  openGraph: { title: homeTitle, description: homeDescription, url: '/' },
-  twitter: { card: 'summary_large_image', title: homeTitle, description: homeDescription }
+  openGraph: { type: 'website', siteName: 'College Decision', title: homeTitle, description: homeDescription, url: '/', images: [ogDefaultImage()] },
+  twitter: { card: 'summary_large_image', title: homeTitle, description: homeDescription, images: [ogDefaultImage().url] }
 };
 
 function getGuideImageSources(rawImageUrl: string) {

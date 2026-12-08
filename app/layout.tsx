@@ -34,6 +34,7 @@ import './header.css';
 import './overflow-guards.css';
 import './mobile.css';
 import { staticImageUrl } from '../lib/image';
+import { ogDefaultImage } from '../lib/og';
 
 const defaultTitle = 'Compare College Fees, Courses & Exams in India';
 const defaultDescription = 'Compare college fees, courses, entrance exams, admission routes and placements across India before you shortlist.';
@@ -51,9 +52,9 @@ export const metadata: Metadata = {
     siteName: 'College Decision',
     title: defaultTitle,
     description: defaultDescription,
-    images: [{ url: staticImageUrl('/og/default.png'), width: 1200, height: 630, alt: 'College Decision' }]
+    images: [ogDefaultImage()]
   },
-  twitter: { card: 'summary_large_image', title: defaultTitle, description: defaultDescription }
+  twitter: { card: 'summary_large_image', title: defaultTitle, description: defaultDescription, images: [ogDefaultImage().url] }
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
