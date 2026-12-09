@@ -16,6 +16,7 @@ import { OFFICIAL_WEBSITE_REL, toAbsoluteExternalUrl } from '../../../lib/extern
 import { getLinkableEntities, findPublishedHref, findPublishedHrefByName } from '../../../lib/linkable-entities';
 import { CollegeCutoffs, type CollegeCutoffResponse } from '../../../components/Cutoffs';
 import { formatLpa } from '../../../lib/packages';
+import { nirfBandRange } from '../../../lib/nirf-rank';
 import ReadableHtml from '../../../components/ReadableHtml';
 import AdSlot from '../../../components/ads/AdSlot';
 import { fixHeadingOrder, hasOwnHeadings, readableBlocks, splitLead } from '../../../lib/readable-html';
@@ -62,6 +63,10 @@ type CollegeProfile = {
     min_year_fee?: number | string | null;
     max_year_fee?: number | string | null;
     year_fees?: Array<{ year: number; fee: number }>;
+    /** Official whole-course "Total Fees" row (fee type 12, duration 'total'), when the college published one. */
+    official_total_fee?: number | string | null;
+    /** Non-tuition charges (Other, Exam Fee, Hostel, Refundable Deposits ...), see backend ProgrammeOtherFee. */
+    other_fees?: ProgrammeOtherFee[];
   }>;
   fees?: {
     min_total_fee?: number | string | null;
@@ -160,7 +165,24 @@ function rankingBodyLabel(body: string) {
   return pretty.length <= 4 ? pretty.toUpperCase() : pretty.replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-type CleanRanking = { body: string; label: string; year: number; rank: number; outOf: number; course: string };
+type CleanRanking = { body: string; label: string; year: number; rank: number; outOf: number; course: string; band: { from: number; to: number } | null };
+
+/** out_of only means "ranked out of N" when it is at least the rank and is not a year pasted into the column. */
+function validOutOf(rank: number, outOf: number) {
+  if (!outOf || outOf < rank) return 0;
+  if (rank < 1000 && outOf >= 1990 && outOf <= 2035) return 0;
+  return outOf;
+}
+
+/** "#131" for an exact rank, "151–200" for a NIRF band. */
+function rankValue(row: CleanRanking) {
+  return row.band ? `${row.band.from}–${row.band.to}` : `#${row.rank}`;
+}
+
+/** Text for the rank used in FAQ and meta copy: "131" or "in the 151–200 rank band". */
+function rankPhrase(row: CleanRanking) {
+  return row.band ? `in the ${row.band.from}–${row.band.to} rank band` : `#${row.rank}`;
+}
 
 function cleanRankings(rankings: CollegeProfile['rankings']) {
   const seen = new Set<string>();
@@ -174,7 +196,9 @@ function cleanRankings(rankings: CollegeProfile['rankings']) {
     const key = `${rankingBodyLabel(body)}|${year}|${rank}|${course.toLowerCase()}`;
     if (seen.has(key)) return;
     seen.add(key);
-    rows.push({ body, label: rankingBodyLabel(body), year, rank, outOf: Number(ranking.out_of) || 0, course });
+    const outOf = validOutOf(rank, Number(ranking.out_of) || 0);
+    const band = body === 'nirf' ? nirfBandRange(rank, outOf, year) : null;
+    rows.push({ body, label: rankingBodyLabel(body), year, rank, outOf, course, band });
   });
   rows.sort((a, b) => b.year - a.year || a.rank - b.rank);
   const groups = new Map<string, { label: string; rows: CleanRanking[] }>();
@@ -228,7 +252,18 @@ function cleanPlacements(profile: CollegeProfile) {
 }
 
 // ---------- Fees ----------
-type ProgrammeFee = { kind: 'yearwise' | 'annual' | 'total'; years: Array<{ year: number; fee: number }>; annualMin: number; annualMax: number; total: number };
+type ProgrammeOtherFee = { fee_type: string; duration: 'year' | 'semester' | 'total'; fee_min: number | string; fee_max: number | string; periods: number | string; total: number | string; refundable?: boolean };
+type ProgrammeFee = {
+  kind: 'yearwise' | 'annual' | 'total';
+  years: Array<{ year: number; fee: number }>;
+  annualMin: number;
+  annualMax: number;
+  total: number;
+  /** Sum of the year-wise tuition rows (only for yearwise programmes). */
+  yearSum: number;
+  /** True when `total` is the college's official Total Fees row rather than a sum of year rows. */
+  official: boolean;
+};
 
 function programmeFee(programme: CollegeProfile['programmes'][number]): ProgrammeFee | null {
   // One fee per year of study (duplicate year rows collapse to the higher value) so totals are not inflated.
@@ -239,9 +274,14 @@ function programmeFee(programme: CollegeProfile['programmes'][number]): Programm
     if (year > 0 && year <= 10 && fee > 0) byYear.set(year, Math.max(byYear.get(year) || 0, fee));
   });
   const years = Array.from(byYear, ([year, fee]) => ({ year, fee })).sort((a, b) => a.year - b.year);
+  const officialTotal = Number(programme.official_total_fee) || 0;
   if (years.length >= 2) {
     const fees = years.map((item) => item.fee);
-    return { kind: 'yearwise', years, annualMin: Math.min(...fees), annualMax: Math.max(...fees), total: fees.reduce((sum, fee) => sum + fee, 0) };
+    const yearSum = fees.reduce((sum, fee) => sum + fee, 0);
+    // An official whole-course Total Fees row beats the sum of yearly tuition (it also carries the other
+    // charges). A total below the tuition sum cannot be right, so that case keeps the sum.
+    const official = officialTotal >= yearSum && officialTotal > 0;
+    return { kind: 'yearwise', years, annualMin: Math.min(...fees), annualMax: Math.max(...fees), total: official ? officialTotal : yearSum, yearSum, official };
   }
   const yearMin = Number(programme.min_year_fee) || 0;
   const yearMax = Number(programme.max_year_fee) || yearMin;
@@ -250,9 +290,9 @@ function programmeFee(programme: CollegeProfile['programmes'][number]): Programm
   const total = Number(programme.max_total_fee) || Number(programme.min_total_fee) || 0;
   if (years.length === 1 || yearMin) {
     const fee = years[0]?.fee || yearMin;
-    return { kind: 'annual', years, annualMin: Math.min(fee, yearMin || fee), annualMax: Math.max(fee, yearMax), total };
+    return { kind: 'annual', years, annualMin: Math.min(fee, yearMin || fee), annualMax: Math.max(fee, yearMax), total, yearSum: 0, official: officialTotal > 0 && total === officialTotal };
   }
-  return total ? { kind: 'total', years: [], annualMin: 0, annualMax: 0, total } : null;
+  return total ? { kind: 'total', years: [], annualMin: 0, annualMax: 0, total, yearSum: 0, official: officialTotal > 0 && total === officialTotal } : null;
 }
 
 function feeFacts(profile: CollegeProfile) {
@@ -459,7 +499,7 @@ function profileFaqs(profile: CollegeProfile, name: string, location: string) {
   const withAverage = placements.lines.find((item) => item.average > 0);
   if (withAverage) faqs.push({ question: `What is the average package at ${name}?`, answer: `The latest placement records include an average package of ${packageValue(withAverage.average)} for ${withAverage.course} (${withAverage.year}). Values can vary by year and programme.` });
   const rankings = cleanRankings(profile.rankings).rows;
-  if (rankings.length) faqs.push({ question: `What is the ranking of ${name}?`, answer: `${name} is ranked ${rankings.slice(0, 2).map((item) => `${item.rank}${item.course ? ` (${item.course})` : ''} by ${item.label}${item.year ? ` ${item.year}` : ''}`).join(' and ')}.` });
+  if (rankings.length) faqs.push({ question: `What is the ranking of ${name}?`, answer: `${name} ${rankings[0].band ? 'was placed' : 'is ranked'} ${rankings.slice(0, 2).map((item) => `${rankPhrase(item)}${item.course ? ` (${item.course})` : ''} by ${item.label}${item.year ? ` ${item.year}` : ''}`).join(' and ')}.` });
   if (profile.reviewSummary.count && profile.reviewSummary.averageRating) faqs.push({ question: `What is the student rating of ${name}?`, answer: `${name} has an average rating of ${profile.reviewSummary.averageRating.toFixed(1)} out of 5 from ${profile.reviewSummary.count} active review(s).` });
   if (profile.recruiters.length) faqs.push({ question: `Which recruiters are associated with ${name}?`, answer: `The available records include recruiters such as ${profile.recruiters.slice(0, 6).map((item) => plainText(item.name)).join(', ')}.` });
   if (profile.institute.instituteType) faqs.push({ question: `Is ${name} government or private?`, answer: `${name} is recorded as a ${profile.institute.instituteType.toLowerCase()} in the current profile data.` });
@@ -544,6 +584,9 @@ function feeGroups(profile: CollegeProfile) {
       ...group,
       items,
       yearwise: items.some((item) => item.fee.kind === 'yearwise'),
+      official: items.some((item) => item.fee.official),
+      allOfficial: items.every((item) => item.fee.official || item.fee.total <= 0),
+      otherFeeSets: otherFeeSets(items.map((item) => item.programme)),
       maxYears,
       annualMin: annual.length ? Math.min(...annual.map((item) => item.fee.annualMin)) : 0,
       annualMax: annual.length ? Math.max(...annual.map((item) => item.fee.annualMax)) : 0,
@@ -551,6 +594,36 @@ function feeGroups(profile: CollegeProfile) {
       totalMax: totals.length ? Math.max(...totals) : 0
     };
   }).filter((group) => group.items.length > 0);
+}
+
+type OtherFeeSet = { programmes: string[]; all: boolean; fees: ProgrammeOtherFee[] };
+
+/** Other charges grouped by identical fee sets, so 6 B.Tech branches with the same charges are listed once. */
+function otherFeeSets(programmes: CollegeProfile['programmes']): OtherFeeSet[] {
+  const sets = new Map<string, OtherFeeSet>();
+  let withFees = 0;
+  programmes.forEach((programme) => {
+    const fees = (programme.other_fees || []).filter((fee) => Number(fee.fee_max) > 0);
+    if (!fees.length) return;
+    withFees += 1;
+    const key = fees.map((fee) => `${fee.fee_type}|${fee.duration}|${fee.fee_min}|${fee.fee_max}|${fee.periods}`).join(';');
+    const set = sets.get(key) || { programmes: [], all: false, fees };
+    set.programmes.push(text(programme.programme_name, programme.course_name));
+    sets.set(key, set);
+  });
+  const list = Array.from(sets.values());
+  list.forEach((set) => { set.all = withFees === programmes.length && list.length === 1; });
+  return list;
+}
+
+function otherFeeLine(fee: ProgrammeOtherFee) {
+  const min = Number(fee.fee_min) || 0;
+  const max = Number(fee.fee_max) || min;
+  const periods = Number(fee.periods) || 1;
+  const amount = feeRange(min, max);
+  if (fee.duration === 'total') return `${amount} one-time`;
+  const unit = fee.duration === 'semester' ? 'semester' : 'year';
+  return `${amount} per ${unit}${periods > 1 ? ` (${money(Number(fee.total) || 0)} over ${periods} ${unit === 'year' ? 'years' : 'semesters'})` : ''}`;
 }
 
 function feeRange(min: number, max: number) {
@@ -687,7 +760,7 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
     fees.yearMin ? { icon: IndianRupee, value: money(fees.yearMin), label: 'Annual fees from', note: fees.yearMax > fees.yearMin ? `up to ${money(fees.yearMax)}` : 'per year of study' } : null,
     topPackage ? { icon: TrendingUp, value: packageValue(topPackage.value), label: 'Highest package', note: `Reported ${topPackage.year}` } : null,
     topAverage ? { icon: BriefcaseBusiness, value: packageValue(topAverage.average), label: 'Best average package', note: `${topAverage.course} (${topAverage.year})` } : null,
-    bestRank ? { icon: Trophy, value: `#${bestRank.rank}`, label: `${bestRank.label}${bestRank.year ? ` ${bestRank.year}` : ''} rank`, note: bestRank.course || (bestRank.outOf ? `out of ${bestRank.outOf}` : 'Ranking record') } : null,
+    bestRank ? { icon: Trophy, value: rankValue(bestRank), label: `${bestRank.label}${bestRank.year ? ` ${bestRank.year}` : ''} ${bestRank.band ? 'rank band' : 'rank'}`, note: bestRank.course || (!bestRank.band && bestRank.outOf ? `out of ${bestRank.outOf}` : 'Ranking record') } : null,
     rating && profile.reviewSummary.count ? { icon: Star, value: `${rating.toFixed(1)}/5`, label: 'Student rating', note: plural(profile.reviewSummary.count, 'rating') } : null,
     profile.exams.length ? { icon: GraduationCap, value: String(profile.exams.length), label: 'Entrance exams', note: profile.exams.slice(0, 3).map((exam) => exam.name).join(', ') } : null
   ].filter((item): item is GlanceItem => Boolean(item)).slice(0, 6);
@@ -803,10 +876,15 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
         <th scope="row">
           <strong>{group.heading.replace(' Programmes', '')} Fees</strong>
           <small>{plural(group.items.length, 'programme')}{group.yearwise && group.maxYears > 1 ? ` · year-wise, up to Year ${group.maxYears}` : ''}</small>
-          {yearwise.length > 0 && <details className="cp-fee-years"><summary>Year-wise breakdown</summary>{yearwise.map((item) => <div key={item.programme.programme_id}><strong>{text(item.programme.programme_name, item.programme.course_name)}</strong><ul>{item.fee.years.map((year) => <li key={year.year}><span>Year {year.year}</span><span>{money(year.fee)}</span></li>)}<li className="is-total"><span>Total</span><span>{money(item.fee.total)}</span></li></ul></div>)}</details>}
+          {yearwise.length > 0 && <details className="cp-fee-years"><summary>Year-wise breakdown</summary>{yearwise.map((item) => <div key={item.programme.programme_id}><strong>{text(item.programme.programme_name, item.programme.course_name)}</strong><ul>{item.fee.years.map((year) => <li key={year.year}><span>Year {year.year}</span><span>{money(year.fee)}</span></li>)}{item.fee.official ? <><li><span>Tuition, sum of years</span><span>{money(item.fee.yearSum)}</span></li><li className="is-total"><span>Official total fee</span><span>{money(item.fee.total)}</span></li></> : <li className="is-total"><span>Total</span><span>{money(item.fee.total)}</span></li>}</ul></div>)}</details>}
+          {group.otherFeeSets.length > 0 && <details className="cp-fee-years cp-fee-other"><summary>Other charges and deposits</summary><div>{group.otherFeeSets.slice(0, 4).map((set) => <div key={set.fees.map((fee) => fee.fee_type + fee.duration).join('|') + set.programmes[0]}>
+            {(group.otherFeeSets.length > 1 || !set.all) && <strong>{set.all ? 'All programmes' : set.programmes.length > 2 ? `${set.programmes.slice(0, 2).join(', ')} and ${set.programmes.length - 2} more` : set.programmes.join(', ')}</strong>}
+            <ul>{set.fees.map((fee) => <li key={`${fee.fee_type}-${fee.duration}`}><span>{fee.fee_type === 'Other' ? 'Other charges' : fee.fee_type}{fee.refundable ? ' (refundable)' : ''}</span><span>{otherFeeLine(fee)}</span></li>)}</ul>
+            {set.fees.some((fee) => fee.refundable) && <small>Refundable deposits come back to the student and are not part of the fee totals above.</small>}
+          </div>)}</div></details>}
         </th>
         <td data-label="Fee per year">{group.annualMin > 0 ? <><strong>{feeRange(group.annualMin, group.annualMax)}</strong><small>per year</small></> : <span className="muted">Not listed</span>}</td>
-        <td data-label="Full programme">{group.totalMin > 0 ? <><strong>{feeRange(group.totalMin, group.totalMax)}</strong><small>{group.yearwise ? 'sum of year-wise fees' : 'full course'}</small></> : <span className="muted">Not listed</span>}</td>
+        <td data-label="Full programme">{group.totalMin > 0 ? <><strong>{feeRange(group.totalMin, group.totalMax)}</strong><small>{group.official ? (group.allOfficial ? 'official total fee' : 'official total, or sum of year-wise fees') : group.yearwise ? 'sum of year-wise fees' : 'full course'}</small></> : <span className="muted">Not listed</span>}</td>
       </tr>;
     })}</tbody>
   </table></div>;
@@ -855,7 +933,7 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
       </p>
       {(rating && profile.reviewSummary.count > 0) || bestRank ? <div className="cp-hero-badges">
         {rating && profile.reviewSummary.count > 0 ? <span className="cp-pill is-rating"><Stars value={rating} /><strong>{rating.toFixed(1)}/5</strong> from {profile.reviewSummary.count} student ratings</span> : null}
-        {bestRank ? <span className="cp-pill is-rank"><Trophy size={14} aria-hidden="true" /> {bestRank.label}{bestRank.year ? ` ${bestRank.year}` : ''} <strong>#{bestRank.rank}</strong>{bestRank.course ? ` · ${bestRank.course}` : ''}</span> : null}
+        {bestRank ? <span className="cp-pill is-rank"><Trophy size={14} aria-hidden="true" /> {bestRank.label}{bestRank.year ? ` ${bestRank.year}` : ''} {bestRank.band ? 'rank band ' : ''}<strong>{rankValue(bestRank)}</strong>{bestRank.course ? ` · ${bestRank.course}` : ''}</span> : null}
       </div> : null}
       <div className="cp-hero-actions">
         <CollegeApply collegeSlug={slug} collegeName={name} courses={applyCourses} label={`Apply to ${name.length > 28 ? 'this college' : name}`} />
@@ -968,7 +1046,7 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
       {moreFeeGroups.length > 0 && <details className="profile-more cp-more"><summary>Show fees for {moreFeeGroups.length} more courses<ChevronDown size={16} aria-hidden="true" /></summary>{renderFeeTable(moreFeeGroups)}</details>}
       {feeIncludesHostel(profile.institute.id)
         ? <p className="cp-footnote">The recorded programme fee includes hostel. Mess and other charges are additional.</p>
-        : <p className="cp-footnote">Hostel, mess and other charges are additional and not included.</p>}
+        : <p className="cp-footnote">{recordedFeeGroups.some((group) => group.otherFeeSets.length > 0) ? 'Fees shown are tuition (or the official total fee where the college lists one). Other charges are listed under each course; refundable deposits are not part of the totals. Hostel and mess may be extra.' : 'Hostel, mess and other charges are additional and not included.'}</p>}
     </section>}
 
     {(eligibilityGroups.length > 0 || profile.exams.length > 0 || profile.admissions) && <section id="admission" className="cp-card">
@@ -1058,8 +1136,8 @@ export default async function CollegeProfilePage({ params }: { params: Promise<{
     {rankings.rows.length > 0 && <section id="rankings" className="cp-card">
       <SectionHeading icon={Trophy} subtitle={`${plural(rankings.rows.length, 'ranking record')} from ${rankings.groups.map((group) => group.label).join(', ')}`}>Rankings and Recognition</SectionHeading>
       {rankings.groups.map((group) => <div key={group.label} className="cp-rank-group"><h3>{group.label} Rankings</h3><div className="cp-rank-grid">{group.rows.slice(0, 12).map((row) => <div className="cp-rank" key={`${row.year}-${row.rank}-${row.course}`}>
-        <span className="cp-rank-num"><small>#</small>{row.rank}</span>
-        <div><strong>{row.course || 'Overall'}</strong><span>{group.label}{row.year ? ` ${row.year}` : ''}{row.outOf ? ` · out of ${row.outOf}` : ''}</span></div>
+        <span className={`cp-rank-num${row.band ? ' is-band' : ''}`}>{row.band ? <><small>Band</small>{rankValue(row)}</> : <><small>#</small>{row.rank}</>}</span>
+        <div><strong>{row.course || 'Overall'}</strong><span>{row.band ? `Rank band ${rankValue(row)} (${group.label}${row.year ? ` ${row.year}` : ''})` : `${group.label}${row.year ? ` ${row.year}` : ''}${row.outOf ? ` · out of ${row.outOf}` : ''}`}</span></div>
       </div>)}</div></div>)}
     </section>}
 

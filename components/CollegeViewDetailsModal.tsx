@@ -1,5 +1,6 @@
 'use client';
 
+import { formatRankText } from '../lib/nirf-rank';
 import { formatProgrammeDuration } from '../lib/duration';
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -276,8 +277,8 @@ export default function CollegeViewDetailsModal({
 
           {details.rankings.length > 0 && <><h3>Rankings</h3>{(() => {
             const overview = rankingOverview(details.rankings);
-            return <div className="ranking-overview"><div className="ranking-pie" style={{ '--ranking-pie': overview.gradient } as CSSProperties}><span>{overview.bodies.length}</span></div><div className="ranking-legend">{overview.bodies.map((item) => <div key={item.body}><span className="ranking-legend-dot" style={{ backgroundColor: item.color }} /><strong>{item.body.toUpperCase()}</strong><small>{item.latest?.rank || '—'} latest rank</small></div>)}</div></div>;
-          })()}<div className="ranking-groups">{rankingGroups(details.rankings).map((group) => <div className="ranking-group" key={group.key}><strong>{group.body.toUpperCase()} {group.course}:</strong>{group.rows.map((item) => <p key={item.id}>{item.year || 'Year not listed'}: Rank {item.rank}{item.out_of ? ` / ${item.out_of}` : ''}</p>)}</div>)}</div></>}
+            return <div className="ranking-overview"><div className="ranking-pie" style={{ '--ranking-pie': overview.gradient } as CSSProperties}><span>{overview.bodies.length}</span></div><div className="ranking-legend">{overview.bodies.map((item) => <div key={item.body}><span className="ranking-legend-dot" style={{ backgroundColor: item.color }} /><strong>{item.body.toUpperCase()}</strong><small>{item.latest?.rank ? formatRankText(item.latest.ranking_body, item.latest.rank, item.latest.out_of, item.latest.year) : '—'} latest rank</small></div>)}</div></div>;
+          })()}<div className="ranking-groups">{rankingGroups(details.rankings).map((group) => <div className="ranking-group" key={group.key}><strong>{group.body.toUpperCase()} {group.course}:</strong>{group.rows.map((item) => <p key={item.id}>{item.year || 'Year not listed'}: Rank {formatRankText(item.ranking_body, item.rank, item.out_of, item.year)}</p>)}</div>)}</div></>}
 
           {details.recruiters.length > 0 && <><h3>Recruiters listed</h3><div className="recruiter-list">{details.recruiters.map((item) => <span className="recruiter-chip" key={item.id}>{item.name}</span>)}</div></>}
         </>}

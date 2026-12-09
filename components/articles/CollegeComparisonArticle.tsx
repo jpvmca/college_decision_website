@@ -1,4 +1,5 @@
 import { formatProgrammeDuration } from '../../lib/duration';
+import { formatRankText } from '../../lib/nirf-rank';
 import Link from 'next/link';
 import JsonLd from '../JsonLd';
 import { faqJsonLd } from '../../lib/cutoffs';
@@ -128,7 +129,7 @@ function CollegeColumn({
         {college.fees?.length ? <><h4>Fees</h4><div className="detail-table-wrap"><table className="detail-table"><thead><tr><th>Programme</th><th>Amount</th><th>Fee type</th><th>Duration</th></tr></thead><tbody>{college.fees.map((fee, index) => <tr key={`${fee.programme_id}-${index}`}><th scope="row">{fee.programme_name}</th><td><strong>{money(fee.fees)}</strong></td><td>{fee.fee_type || unavailable}</td><td>{fee.fee_duration || unavailable}</td></tr>)}</tbody></table></div></> : null}
         {college.exams?.length ? <><h4>Entrance exams</h4><p><LinkedProse text={college.exams.join(', ')} entities={entities} options={autoLinkOptions} /></p></> : null}
         {college.placements?.length ? <><h4>Placements</h4><div className="detail-table-wrap"><table className="detail-table"><thead><tr><th>Year</th><th>Average package</th><th>Highest package</th></tr></thead><tbody>{college.placements.map((placement, index) => <tr key={`${placement.year}-${index}`}><th scope="row">{placement.year || unavailable}</th><td>{packageValue(placement.average_package)}</td><td>{packageValue(placement.highest_package)}</td></tr>)}</tbody></table></div></> : null}
-        {college.rankings?.length ? <><h4>Rankings</h4><div className="detail-table-wrap"><table className="detail-table"><thead><tr><th>Body / category</th><th>Rank</th><th>Year</th></tr></thead><tbody>{college.rankings.map((ranking, index) => <tr key={`${ranking.ranking_body}-${index}`}><th scope="row">{ranking.ranking_body || unavailable}{ranking.course_name ? ` · ${ranking.course_name}` : ''}</th><td>{ranking.rank || unavailable}{ranking.out_of ? ` / ${ranking.out_of}` : ''}</td><td>{ranking.year || unavailable}</td></tr>)}</tbody></table></div></> : null}
+        {college.rankings?.length ? <><h4>Rankings</h4><div className="detail-table-wrap"><table className="detail-table"><thead><tr><th>Body / category</th><th>Rank</th><th>Year</th></tr></thead><tbody>{college.rankings.map((ranking, index) => <tr key={`${ranking.ranking_body}-${index}`}><th scope="row">{ranking.ranking_body || unavailable}{ranking.course_name ? ` · ${ranking.course_name}` : ''}</th><td>{ranking.rank ? formatRankText(ranking.ranking_body, ranking.rank, ranking.out_of, ranking.year) : unavailable}</td><td>{ranking.year || unavailable}</td></tr>)}</tbody></table></div></> : null}
         {college.recruiters?.length ? <><h4>Recruiters</h4><div className="recruiter-chips">{college.recruiters.slice(0, 20).map((recruiter) => <span key={recruiter}>{recruiter}</span>)}</div></> : null}
         {collegeHref(college) ? (
       <p>

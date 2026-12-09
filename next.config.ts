@@ -550,6 +550,28 @@ const nextConfig: NextConfig = {
         source: '/colleges/compare',
         destination: '/compare-colleges-2026',
         statusCode: 301
+      },
+      // Soft-deleted AISHE clone 64616 (Saintgits College of Engineering) -> canonical 433
+      {
+        source: '/colleges/saintgits-college-of-engineering-kottukulam-hills-pathamuttam-p-o-kottayam-686532-c-11572',
+        destination: '/colleges/saintgits-college-of-engineering-kerala-kottayam',
+        statusCode: 301
+      },
+      {
+        source: '/colleges/saintgits-college-of-engineering-kottukulam-hills-pathamuttam-p-o-kottayam-686532-c-11572/:path*',
+        destination: '/colleges/saintgits-college-of-engineering-kerala-kottayam/:path*',
+        statusCode: 301
+      },
+      // Soft-deleted AISHE clone 71745 (Angel [Agnel] Charities Fr. C. Rodrigues Institute of Technology, Vashi, C-33530) -> canonical FCRIT 492
+      {
+        source: '/colleges/angel-charities-fr-c-rodrigues-institute-of-technology-vashi-navi-mumbai-c-33530',
+        destination: '/colleges/fr-conceicao-rodrigues-institute-of-technology-maharashtra-mumbai',
+        statusCode: 301
+      },
+      {
+        source: '/colleges/angel-charities-fr-c-rodrigues-institute-of-technology-vashi-navi-mumbai-c-33530/:path*',
+        destination: '/colleges/fr-conceicao-rodrigues-institute-of-technology-maharashtra-mumbai/:path*',
+        statusCode: 301
       }
     ];
   }

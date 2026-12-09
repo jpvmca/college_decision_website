@@ -1,5 +1,6 @@
 'use client';
 
+import { formatRankText } from '../lib/nirf-rank';
 import { useEffect, useMemo, useState } from 'react';
 import { BarChart3, Building2, GraduationCap, IndianRupee, MapPin, Plus, Search, X } from 'lucide-react';
 import CollegeViewDetailsModal from './CollegeViewDetailsModal';
@@ -171,7 +172,7 @@ export default function CollegeComparePage() {
               <div className="comparison-fact"><IndianRupee size={16} aria-hidden="true" /><span>Recorded fee range</span><strong>{item.fees?.min_year_fee ? `${money(item.fees.min_year_fee)} – ${money(item.fees.max_year_fee)} per year` : item.fees?.min_total_fee ? `${money(item.fees.min_total_fee)} – ${money(item.fees.max_total_fee)} total` : 'Not listed'}</strong></div>
               <div className="comparison-fact"><IndianRupee size={16} aria-hidden="true" /><span>Average yearly fee</span><strong>{money(item.fees?.average_year_fee)}</strong></div>
               <div className="comparison-fact"><BarChart3 size={16} aria-hidden="true" /><span>Latest placement package</span><strong>{latestPlacement ? `${packageValue(latestPlacement.average_package)} average · ${packageValue(latestPlacement.highest_package)} highest` : 'Not listed'}</strong></div>
-              <div className="comparison-fact"><span>Latest ranking</span><strong>{latestRank?.rank ? `${latestRank.ranking_body || 'Ranking'}: ${latestRank.rank}${latestRank.out_of ? ` / ${latestRank.out_of}` : ''}` : 'Not listed'}</strong></div>
+              <div className="comparison-fact"><span>Latest ranking</span><strong>{latestRank?.rank ? `${latestRank.ranking_body || 'Ranking'}: ${formatRankText(latestRank.ranking_body, latestRank.rank, latestRank.out_of, latestRank.year)}` : 'Not listed'}</strong></div>
               <div className="comparison-fact"><span>Entrance exams</span><strong>{item.exams.length ? item.exams.slice(0, 5).map((exam) => exam.name).filter(Boolean).join(', ') : 'Not listed'}</strong></div>
               <div className="comparison-fact"><span>Recruiters</span><strong>{item.recruiters.length ? item.recruiters.slice(0, 4).map((recruiter) => recruiter.name).filter(Boolean).join(', ') : 'Not listed'}</strong></div>
               <div className="comparison-programmes"><span>Popular programmes</span>{item.programmes.slice(0, 5).map((programme) => <small key={`${programme.course_id || programme.course_name}-${programme.programme_name}`}>{programme.programme_name || programme.course_name}</small>)}</div>

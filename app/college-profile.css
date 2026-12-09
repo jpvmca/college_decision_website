@@ -206,6 +206,10 @@
 .cp-fee-years > div > strong { display: block; margin-bottom: 6px; font-size: 13px; }
 .cp-fee-years ul { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; font-size: 13px; font-weight: 500; }
 .cp-fee-years li { display: flex; justify-content: space-between; gap: 12px; }
+.cp-fee-other > div > div + div { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--cp-line); }
+.cp-fee-other > div > div > strong { font-size: 12.5px; }
+.cp-fee-other li span:last-child { text-align: right; }
+.cp-fee-years small { display: block; margin-top: 6px; }
 .cp-fee-years li.is-total { margin-top: 3px; padding-top: 5px; border-top: 1px solid var(--cp-line); font-weight: 700; }
 .cp-placement-table td { white-space: nowrap; }
 .cp-placement-table td strong { color: #92400e; }
@@ -303,6 +307,8 @@
 .cp-rank { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; border: 1px solid var(--cp-line); border-radius: 12px; background: #fff; }
 .cp-rank-num { flex: 0 0 58px; display: flex; align-items: center; justify-content: center; gap: 1px; height: 52px; border-radius: 12px; background: linear-gradient(135deg, #fff7e6, #ffedd5); color: #b45309; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
 .cp-rank-num small { font-size: 13px; font-weight: 700; opacity: .75; }
+.cp-rank-num.is-band { flex-basis: auto; min-width: 76px; padding: 4px 10px; flex-direction: column; gap: 0; font-size: 17px; line-height: 1.15; white-space: nowrap; }
+.cp-rank-num.is-band small { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
 .cp-rank > div { display: grid; min-width: 0; }
 .cp-rank strong { overflow: hidden; color: var(--cp-ink); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .cp-rank > div > span { color: var(--cp-muted); font-size: 12.5px; line-height: 1.45; }
