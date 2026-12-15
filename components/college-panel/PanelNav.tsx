@@ -3,11 +3,21 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { BriefcaseBusiness, Building, ClipboardCheck, ClipboardList, FileText, GraduationCap, Image as ImageIcon, Images, Inbox, IndianRupee, LayoutDashboard, LifeBuoy, Menu, Phone, ShieldCheck, UsersRound, X, type LucideIcon } from 'lucide-react';
+import { Bell, BriefcaseBusiness, Building, ChartColumn, ClipboardCheck, ClipboardList, Coins, FileText, GraduationCap, Image as ImageIcon, Images, Inbox, IndianRupee, LayoutDashboard, LifeBuoy, Lock, Menu, Phone, ShieldCheck, Unlock, UsersRound, X, type LucideIcon } from 'lucide-react';
 
-type Item = { href: string; label: string; key: string; icon: LucideIcon };
-const GROUPS: Array<{ title: string; items: Item[] }> = [
-  { title: 'Dashboard', items: [{ href: '/college', label: 'Overview', key: '', icon: LayoutDashboard }] },
+type Item = { href: string; label: string; key: string; icon: LucideIcon; exact?: boolean; leads?: boolean };
+const GROUPS: Array<{ title: string; items: Item[]; leads?: boolean }> = [
+  { title: 'Dashboard', items: [
+    { href: '/college', label: 'Overview', key: '', icon: LayoutDashboard, exact: true },
+    { href: '/college/leads', label: 'Leads dashboard', key: 'leads_dashboard', icon: ChartColumn, exact: true, leads: true }
+  ] },
+  // Lead marketplace (Phase 3, #2): main menu "Leads" with two sub-menus.
+  { title: 'Leads', leads: true, items: [
+    { href: '/college/leads/available', label: 'Available Leads', key: 'leads_available', icon: Lock, leads: true },
+    { href: '/college/leads/unlocked', label: 'Unlocked Leads', key: 'leads_unlocked', icon: Unlock, leads: true },
+    // Phase 5A: lead alert emails (#59-#72)
+    { href: '/college/leads/alerts', label: 'Lead alerts', key: 'leads_alerts', icon: Bell, leads: true }
+  ] },
   { title: 'Profile', items: [
     { href: '/college/logo', label: 'Logo & brochure', key: 'logo', icon: ImageIcon },
     { href: '/college/about', label: 'About', key: 'about', icon: FileText },
@@ -27,6 +37,7 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
   ] },
   { title: 'Account', items: [
     { href: '/college/reverify', label: 'Yearly re-verification', key: 'reverify', icon: ShieldCheck },
+    { href: '/college/credits', label: 'Buy credits', key: 'credits', icon: Coins, leads: true },
     { href: '/college/requests', label: 'My requests', key: 'requests', icon: Inbox },
     { href: '/college/support', label: 'Support', key: 'support', icon: LifeBuoy }
   ] }
@@ -39,11 +50,37 @@ const setHint = (on: boolean) => {
   window.dispatchEvent(new Event('cd-college-hint'));
 };
 
+const isActive = (item: Item, pathname: string) => (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`));
+
 function currentLabel(pathname: string) {
   for (const g of GROUPS) for (const item of g.items) {
-    if (item.href === '/college' ? pathname === '/college' : pathname.startsWith(item.href)) return item.label;
+    if (isActive(item, pathname)) return item.label;
   }
   return 'Menu';
+}
+
+export type PanelLeads = { available: number; balance: number } | null;
+
+/** Live wallet numbers: from the layout, then updated by lead pages (unlock / refresh) through a window event. */
+function useLeadsLive(initial: PanelLeads) {
+  const [live, setLive] = useState(initial);
+  useEffect(() => { setLive(initial); }, [initial]);
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ balance?: number; availableDelta?: number }>).detail || {};
+      setLive((v) => (v ? { balance: typeof d.balance === 'number' ? d.balance : v.balance, available: Math.max(0, v.available + (d.availableDelta || 0)) } : v));
+    };
+    window.addEventListener('cpl-wallet', on);
+    return () => window.removeEventListener('cpl-wallet', on);
+  }, []);
+  return live;
+}
+
+/** Credit balance chip in the side header (Phase 3). */
+export function WalletChip({ leads }: { leads: PanelLeads }) {
+  const live = useLeadsLive(leads);
+  if (!live) return null;
+  return <Link href="/college/credits" className="cpl-wallet-chip" title="Credit balance"><Coins size={14} aria-hidden="true" /> <strong>{live.balance.toLocaleString('en-IN')}</strong> credits</Link>;
 }
 
 /** Sidebar shell. Below 860px it collapses into a one-line toggle (current page + Menu) so page content shows right away. */
@@ -82,19 +119,20 @@ function useSupportUnread(instituteId: number, initial: number) {
   return unread;
 }
 
-export default function PanelNav({ pending, instituteId, supportUnread = 0 }: { pending: Record<string, number>; instituteId: number; supportUnread?: number }) {
+export default function PanelNav({ pending, instituteId, supportUnread = 0, leads = null }: { pending: Record<string, number>; instituteId: number; supportUnread?: number; leads?: PanelLeads }) {
   const pathname = usePathname();
   const total = Object.values(pending).reduce((a, b) => a + b, 0);
   const unread = useSupportUnread(instituteId, supportUnread);
+  const live = useLeadsLive(leads);
   return <nav className="cpn-nav" aria-label="College panel">
-    {GROUPS.map((g) => <div className="cpn-nav-group" key={g.title}>
+    {GROUPS.filter((g) => !g.leads || live).map((g) => <div className="cpn-nav-group" key={g.title}>
       <div className="cpn-nav-title">{g.title}</div>
-      {g.items.map((item) => {
-        const active = item.href === '/college' ? pathname === '/college' : pathname.startsWith(item.href);
-        const count = item.key === 'requests' ? total : item.key === 'support' ? unread : pending[item.key] || 0;
+      {g.items.filter((item) => !item.leads || live).map((item) => {
+        const active = isActive(item, pathname);
+        const count = item.key === 'requests' ? total : item.key === 'support' ? unread : item.key === 'leads_available' ? live?.available || 0 : pending[item.key] || 0;
         const Icon = item.icon;
         return <Link key={item.href} href={item.href} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined}>
-          <Icon size={16} aria-hidden="true" className="cpn-nav-icon" /><span>{item.label}</span>{count ? <span className={`cpn-count${item.key === 'support' ? ' cpn-count-new' : ''}`} title={item.key === 'support' ? 'New replies from our team' : 'Waiting for review'}>{count}</span> : null}
+          <Icon size={16} aria-hidden="true" className="cpn-nav-icon" /><span>{item.label}</span>{count ? <span className={`cpn-count${item.key === 'support' ? ' cpn-count-new' : item.key === 'leads_available' ? ' cpn-count-leads' : ''}`} title={item.key === 'support' ? 'New replies from our team' : item.key === 'leads_available' ? 'Leads available to unlock' : 'Waiting for review'}>{count}</span> : null}
         </Link>;
       })}
     </div>)}

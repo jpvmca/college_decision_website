@@ -22,7 +22,7 @@ export default function TermsPage() {
       </div>
     </section>
     <div className="ls-prose">
-    <p className="ls-date">Last updated: 18 August 2026</p>
+    <p className="ls-date">Last updated: 11 December 2026</p>
     <h2>Purpose of the website</h2>
     <p>CollegeDecision.in provides college and course research material to help students compare options. It is not an educational institution, admission authority, counselling service, employment agency or legal adviser.</p>
     <h2>Use of our content</h2>
@@ -33,6 +33,11 @@ export default function TermsPage() {
     <p>We work to present useful, source-aware information, but college fees, eligibility, seats, exams, placements and admission rules can change. We may correct, update, remove or reorganise content without notice. Always confirm important details with the institution’s current official notice.</p>
     <h2>Acceptable use</h2>
     <ul><li>Do not use the website to mislead applicants or impersonate an institution.</li><li>Do not interfere with website security, availability or access controls.</li><li>Do not submit unlawful, abusive, deceptive or confidential material.</li><li>Do not use automated requests in a way that overloads the service.</li></ul>
+    <h2>Student registration</h2>
+    <p>When you submit the student registration form, you confirm that the details are your own and correct, and you agree that colleges on CollegeDecision.in that offer your chosen course may contact you about admission by phone, SMS, WhatsApp or email, as described in our <Link prefetch={false} href="/privacy-policy">Privacy Policy</Link>. Mobile number verification by OTP is optional. You can ask us at any time to stop sharing your enquiry or to delete your data.</p>
+    <h2>College panel, credits and student leads</h2>
+    <p>These terms apply to colleges and their representatives who use the college panel.</p>
+    <ul><li><strong>Accounts:</strong> only authorised representatives of a college may claim and manage its page. You are responsible for activity under your sign-in.</li><li><strong>Credits:</strong> credits are bought in packages from the Buy credits page. Prices are in Indian rupees and you pay exactly the price shown at checkout. Credits are added after the payment is confirmed, are used only to unlock student leads, have no cash value and cannot be transferred. Payments and refunds follow our <Link prefetch={false} href="/refund-policy">Refund Policy</Link>.</li><li><strong>Lead prices and offers:</strong> the credits needed to unlock a lead are shown before you confirm. Prices can differ by lead type and by whether the student&apos;s mobile number is verified, and may be reduced by an offer for a limited period. The price shown when you unlock is the price charged.</li><li><strong>Use of student details:</strong> details from unlocked leads may be used only to contact that student about admission to your own college. You must not sell, share or publish them, add them to unrelated marketing lists, or keep contacting a student who asks you to stop. You must follow applicable data protection and telecom rules, including Do Not Disturb preferences.</li><li><strong>Lead quality:</strong> students provide their own details and we cannot guarantee admissions or responses. Invalid leads can be reported for review within the window shown in the panel; approved requests are refunded as credits.</li><li><strong>Suspension:</strong> we may freeze a wallet or suspend panel access if these terms are misused, for example for misuse of student details or payment fraud.</li></ul>
     <h2>External links</h2>
     <p>Our pages may link to official college websites or other external resources. We do not control those websites and are not responsible for their content, availability, privacy practices or decisions.</p>
     <h2>Limitation of liability</h2>

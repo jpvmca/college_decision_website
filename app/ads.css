@@ -27,6 +27,8 @@
   .site-page-rail{display:flex;justify-content:center;min-width:0}
   .site-page-rail>.ad-wrap{position:sticky;top:88px;align-self:flex-start;margin:18px 0;width:160px;max-width:160px}
   .site-page-rail .ad-format-vertical .ad-inner,.site-page-rail .ad-format-vertical_banner .ad-inner{max-width:160px}
+  /* College panel (/college/*): no side rails, content uses the full width */
+  .site-page-rails.site-page-rails-off{display:block}
 }
 @media print{.ad-wrap{display:none}}
 /* Dev-only debug outlines for side ad rails (class added in app/layout.tsx only when NODE_ENV=development) */

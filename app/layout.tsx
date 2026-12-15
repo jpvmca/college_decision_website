@@ -16,6 +16,7 @@ import { Suspense } from 'react';
 import './cd-saathi.css';
 import AdsenseLoader from '../components/ads/AdsenseLoader';
 import AdSlot from '../components/ads/AdSlot';
+import SiteRails from '../components/ads/SiteRails';
 import JsonLd from '../components/JsonLd';
 import { organizationId, organizationJsonLd } from '../lib/structured-data';
 import './globals.css';
@@ -98,11 +99,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </div>
             <SiteMenu />
           </header>
-          <div className="site-page-rails">
-            <aside className="site-page-rail site-page-rail-left" aria-label="Advertisements"><AdSlot slotKey="global_side_left" /></aside>
-            <div className="site-page-content">{children}</div>
-            <aside className="site-page-rail site-page-rail-right" aria-label="Advertisements"><AdSlot slotKey="global_side_right" /></aside>
-          </div>
+          {/* Side-rail ads on every public page; not rendered on the private college panel (/college/*). */}
+          <SiteRails left={<AdSlot slotKey="global_side_left" />} right={<AdSlot slotKey="global_side_right" />}>{children}</SiteRails>
           <SiteFooter />
           </div>
         <StudentLeadPopup />

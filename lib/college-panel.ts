@@ -1,4 +1,6 @@
 import { cookies } from 'next/headers';
+import { cache } from 'react';
+import type { LeadsDashboard } from './college-leads-types';
 
 /**
  * College panel (website /college/*) server helpers.
@@ -40,3 +42,10 @@ export async function getPanelContext() {
   const college = colleges.find((c) => c.id === wanted) || colleges[0];
   return { user: me.body.data.user, colleges, college };
 }
+
+/** Lead marketplace summary for the panel (Phase 3). Deduplicated per request (layout + page share one call). */
+export const getLeadsDashboard = cache(async (instituteId: number) => {
+  const res = await panelFetch<{ data: LeadsDashboard; code?: string; error?: string }>(`/institutes/${instituteId}/leads/dashboard`);
+  if (res.status === 200 && res.body?.data) return { ok: true as const, data: res.body.data };
+  return { ok: false as const, status: res.status, code: (res.body as { code?: string } | null)?.code || null, error: (res.body as { error?: string } | null)?.error || null };
+});

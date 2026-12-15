@@ -77,7 +77,9 @@ async function handle(request: NextRequest, ctx: Ctx) {
     status: upstream.status,
     headers: { 'content-type': upstream.headers.get('content-type') || 'application/json', 'cache-control': 'no-store' }
   });
-  if (route === 'auth/logout' || (upstream.status === 401 && !route.startsWith('auth/'))) {
+  // 401 GATEWAY_AUTH_FAILED = Razorpay rejected OUR keys (Phase 5B); the college session is still valid.
+  const gatewayAuth = upstream.status === 401 && text.includes('"GATEWAY_AUTH_FAILED"');
+  if (route === 'auth/logout' || (upstream.status === 401 && !gatewayAuth && !route.startsWith('auth/'))) {
     response.cookies.set(COOKIE, '', { httpOnly: true, secure, sameSite: 'lax', path: '/', maxAge: 0 });
     response.cookies.set(HINT_COOKIE, '', { httpOnly: false, secure, sameSite: 'lax', path: '/', maxAge: 0 });
   }
@@ -86,3 +88,5 @@ async function handle(request: NextRequest, ctx: Ctx) {
 
 export const GET = handle;
 export const POST = handle;
+// Lead CRM updates (Phase 3, #81): PATCH /api/college-panel/institutes/:id/leads/unlocked/:unlockId
+export const PATCH = handle;

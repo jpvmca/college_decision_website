@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './college-panel.css';
 import './college-panel-v3.css';
 import './college-support.css';
+import './college-leads.css';
 
 // The college panel is private: never indexed, never followed.
 export const metadata: Metadata = {

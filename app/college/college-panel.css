@@ -1,4 +1,4 @@
-/* College panel (/college/*). Desktop-first; inherits the site shell, side ad rails stay. Prefix: cpn- */
+/* College panel (/college/*). Desktop-first; inherits the site shell. Side ad rails are NOT rendered here (components/ads/SiteRails.tsx). Prefix: cpn- */
 .cpn-page{padding:28px 0 48px}
 .cpn-shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:start}
 .cpn-side{position:sticky;top:148px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}

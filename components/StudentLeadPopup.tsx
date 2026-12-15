@@ -8,6 +8,7 @@ import {
 } from '../lib/student-lead';
 import { APPLY_OPEN_EVENT, fetchBrochure, markApplied, startDownload, type ApplyRequest } from '../lib/college-apply';
 import Recaptcha, { RECAPTCHA_ENABLED, type RecaptchaHandle } from './Recaptcha';
+import StudentOtpStep from './StudentOtpStep';
 import { suggestEmail, validateEmail, validateMobile, validateName } from '../lib/lead-validation';
 import { track } from '../lib/journey/track';
 import { reportLeadFailure } from '../lib/lead-report';
@@ -37,6 +38,9 @@ export default function StudentLeadPopup() {
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  /** Optional mobile OTP step right after a successful registration (India numbers only, skippable). */
+  const [otpStep, setOtpStep] = useState<{ token: string; mobileLabel: string } | null>(null);
+  useEffect(() => { if (!done) setOtpStep(null); }, [done]);
   const openedAt = useRef(0);
   const openSource = useRef<'auto' | 'manual'>('auto');
   const submittingRef = useRef(false);
@@ -329,6 +333,10 @@ export default function StudentLeadPopup() {
         course_id: Number(form.courseId) || null,
         cta: brochure ? 'brochure' : apply ? 'apply_button' : 'popup'
       });
+      if (isIndia && d.token && d.mobileVerified !== true) {
+        const digits = String(validateMobile(form.mobile, isIndia, country.phoneCode).value || form.mobile);
+        setOtpStep({ token: d.token, mobileLabel: `+91 ${digits.slice(0, 5)} ${digits.slice(5)}` });
+      }
       setDone(true);
     } catch (err) {
       report('client_network_error', { message: err instanceof Error ? `${err.name}: ${err.message}` : 'fetch failed' });
@@ -363,7 +371,9 @@ export default function StudentLeadPopup() {
     <div className="lead-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="lead-sheet" role="dialog" aria-modal="true" aria-labelledby="lead-title">
         <button type="button" className="lead-close" aria-label="Close" onClick={close}>×</button>
-        {done ? (
+        {done && otpStep ? (
+          <StudentOtpStep token={otpStep.token} mobileLabel={otpStep.mobileLabel} onDone={() => setOtpStep(null)} />
+        ) : done ? (
           <div className="lead-done">
             <div className="lead-done-icon" aria-hidden="true">✓</div>
             <h2 id="lead-title">{brochure ? 'Your brochure download has started' : apply ? 'Application submitted!' : 'You\u2019re registered!'}</h2>

@@ -77,3 +77,15 @@
 /* Interest course: its group is moved to the top (CSS order) and becomes the suggested one. */
 .programme-groups > .programme-group.is-interest .college-apply.is-compact { display: inline-flex; }
 .lead-captcha { margin: 10px 0 4px; min-height: 78px; overflow: hidden; }
+
+/* Optional mobile OTP step after registration (lead marketplace #27-#29) */
+.lead-otp { padding: 8px 4px 4px; text-align: center; }
+.lead-otp h2 { margin: 8px 0 4px; color: #172554; font-size: 1.25rem; line-height: 1.25; }
+.lead-otp p { margin: 0; color: #526173; font-size: .88rem; line-height: 1.45; }
+.lead-otp-field { margin-top: 14px; text-align: left; }
+.lead-otp-field input { letter-spacing: .5em; font-size: 1.25rem; text-align: center; }
+.lead-otp-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lead-otp-info { display: block; margin-top: 4px; color: var(--success, #15803d); font-size: .8rem; }
+.lead-otp-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.lead-otp-link { padding: 6px 2px; color: #2563eb; background: none; border: 0; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.lead-otp-link:disabled { color: #94a3b8; cursor: default; }
