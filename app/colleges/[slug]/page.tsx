@@ -90,7 +90,7 @@ type CollegeProfile = {
     cutoff_percentile?: number | string | null;
   }>;
   placements: Array<{ course_name?: string | null; year?: number | null; average_package?: number | string | null; highest_package?: number | string | null; lowest_package?: number | string | null }>;
-  rankings: Array<{ course_name?: string | null; rank: number; out_of?: number | null; year?: number | null; ranking_body: string }>;
+  rankings: Array<{ course_id?: number | null; course_name?: string | null; rank: number; out_of?: number | null; year?: number | null; ranking_body: string }>;
   recruiters: Array<{ id: number; name: string; organization?: string | null; industry?: string | null }>;
   about?: string | null;
   /** Admissions overview HTML (institute_contents type 'admissions'), editable from the college panel. */
@@ -192,7 +192,10 @@ function cleanRankings(rankings: CollegeProfile['rankings']) {
     const rank = Number(ranking.rank) || 0;
     if (HIDDEN_RANKING_BODIES.has(body) || rank <= 0) return;
     const year = Number(ranking.year) || 0;
-    const course = text(ranking.course_name, '');
+    // NIRF Research Institutions ranks are stored on course_id 43, whose courses.name is Ph.D.
+    // course_id 43 is used only by those TIFR rank rows, so label the category correctly.
+    const courseId = Number(ranking.course_id) || 0;
+    const course = body === 'nirf' && courseId === 43 ? 'Research Institutions' : text(ranking.course_name, '');
     const key = `${rankingBodyLabel(body)}|${year}|${rank}|${course.toLowerCase()}`;
     if (seen.has(key)) return;
     seen.add(key);
@@ -502,7 +505,7 @@ function profileFaqs(profile: CollegeProfile, name: string, location: string) {
   if (rankings.length) faqs.push({ question: `What is the ranking of ${name}?`, answer: `${name} ${rankings[0].band ? 'was placed' : 'is ranked'} ${rankings.slice(0, 2).map((item) => `${rankPhrase(item)}${item.course ? ` (${item.course})` : ''} by ${item.label}${item.year ? ` ${item.year}` : ''}`).join(' and ')}.` });
   if (profile.reviewSummary.count && profile.reviewSummary.averageRating) faqs.push({ question: `What is the student rating of ${name}?`, answer: `${name} has an average rating of ${profile.reviewSummary.averageRating.toFixed(1)} out of 5 from ${profile.reviewSummary.count} active review(s).` });
   if (profile.recruiters.length) faqs.push({ question: `Which recruiters are associated with ${name}?`, answer: `The available records include recruiters such as ${profile.recruiters.slice(0, 6).map((item) => plainText(item.name)).join(', ')}.` });
-  if (profile.institute.instituteType) faqs.push({ question: `Is ${name} government or private?`, answer: `${name} is recorded as a ${profile.institute.instituteType.toLowerCase()} in the current profile data.` });
+  if (profile.institute.instituteType) faqs.push({ question: `Is ${name} government or private?`, answer: `${name} is recorded as a ${profile.institute.instituteType.toLowerCase()} institution in the current profile data.` });
   if (location) faqs.push({ question: `Where is ${name} located?`, answer: `${name} is listed in ${location}.` });
   if (profile.institute.website) faqs.push({ question: `Where can I verify ${name} admission details?`, answer: `Use the official ${name} website for current admission dates, eligibility, fees and application instructions.` });
   return faqs.slice(0, 8);

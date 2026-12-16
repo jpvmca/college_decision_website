@@ -572,6 +572,61 @@ const nextConfig: NextConfig = {
         source: '/colleges/angel-charities-fr-c-rodrigues-institute-of-technology-vashi-navi-mumbai-c-33530/:path*',
         destination: '/colleges/fr-conceicao-rodrigues-institute-of-technology-maharashtra-mumbai/:path*',
         statusCode: 301
+      },
+      // Soft-deleted unpublished AISHE clone 65178 (Muthoot Institute of Technology and Science) -> canonical 14509
+      {
+        source: '/colleges/muthoot-institute-of-technology-and-science-varikoli-p-o-putencruz-682308-ernakulam-c-51533',
+        destination: '/colleges/muthoot-institute-of-technology-and-science-kerala-ernakulam',
+        statusCode: 301
+      },
+      {
+        source: '/colleges/muthoot-institute-of-technology-and-science-varikoli-p-o-putencruz-682308-ernakulam-c-51533/:path*',
+        destination: '/colleges/muthoot-institute-of-technology-and-science-kerala-ernakulam/:path*',
+        statusCode: 301
+      },
+      // Soft-deleted unpublished duplicate NFSU Gandhinagar (42192) -> canonical 14920
+      {
+        source: '/colleges/national-forensic-sciences-university-gandhinagar-gujarat-gandhinagar',
+        destination: '/colleges/gujarat-forensic-sciences-university-gujarat-gandhinagar',
+        statusCode: 301
+      },
+      {
+        source: '/colleges/national-forensic-sciences-university-gandhinagar-gujarat-gandhinagar/:path*',
+        destination: '/colleges/gujarat-forensic-sciences-university-gujarat-gandhinagar/:path*',
+        statusCode: 301
+      },
+      // Soft-deleted unpublished clone 53112 (Indian Statistical Institute, Kolkata) -> canonical 3878
+      {
+        source: '/colleges/indian-statistical-institute-kolkata-west-bengal-na',
+        destination: '/colleges/indian-statistical-institute-west-bengal-kolkata',
+        statusCode: 301
+      },
+      {
+        source: '/colleges/indian-statistical-institute-kolkata-west-bengal-na/:path*',
+        destination: '/colleges/indian-statistical-institute-west-bengal-kolkata/:path*',
+        statusCode: 301
+      },
+      // Soft-deleted unpublished duplicate 53097 (CSK HPKV Palampur) -> canonical 14873
+      {
+        source: '/colleges/chaudhary-sarwan-kumar-himachal-pardesh-krishi-vishvavidyalaya-palampur-himachal-pradesh-na',
+        destination: '/colleges/csk-himachal-pradesh-agricultural-university-himachal-pradesh-na',
+        statusCode: 301
+      },
+      {
+        source: '/colleges/chaudhary-sarwan-kumar-himachal-pardesh-krishi-vishvavidyalaya-palampur-himachal-pradesh-na/:path*',
+        destination: '/colleges/csk-himachal-pradesh-agricultural-university-himachal-pradesh-na/:path*',
+        statusCode: 301
+      },
+      // Soft-deleted unpublished clone 53169 (The English And Foreign Languages University, Hyderabad) -> canonical 14500
+      {
+        source: '/colleges/the-english-and-foreign-languages-university-hyderabad-telangana-na',
+        destination: '/colleges/english-and-foreign-languages-university-telangana-hyderabad',
+        statusCode: 301
+      },
+      {
+        source: '/colleges/the-english-and-foreign-languages-university-hyderabad-telangana-na/:path*',
+        destination: '/colleges/english-and-foreign-languages-university-telangana-hyderabad/:path*',
+        statusCode: 301
       }
     ];
   }
